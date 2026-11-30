@@ -1,4 +1,5 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
+import { fillAndHold } from './wizard-input';
 
 /**
  * Campaign-bound filing (ADR-027, ADR-030) over the real bundle, with the edge
@@ -47,7 +48,7 @@ async function walkToReview(page: Page): Promise<void> {
   await page.getByLabel(/recruitment category/i).click();
   await page.getByText('RDF general enlistment', { exact: true }).click();
   await page.getByRole('button', { name: /^next$/i }).click();
-  await page.getByLabel(/nesa index number/i).fill('RW2026/1001');
+  await fillAndHold(page.getByLabel(/nesa index number/i), 'RW2026/1001');
   await page.getByRole('button', { name: /^next$/i }).click();
   await page.getByRole('button', { name: /i agree/i }).click();
 }

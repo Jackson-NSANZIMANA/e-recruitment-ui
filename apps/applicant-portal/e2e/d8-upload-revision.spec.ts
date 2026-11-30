@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page, type Route } from '@playwright/test';
+import { fillAndHold } from './wizard-input';
 
 /**
  * D8 — the citizen's upload journey, in a real browser over the real bundle,
@@ -322,8 +323,7 @@ async function fileApplication(page: Page): Promise<void> {
   // Education → declaration. The value is asserted to have landed before the
   // step is submitted; the readiness gate then blurs and checks validity.
   const nesa = page.getByLabel(/nesa index number/i);
-  await nesa.fill('RW2026/1001');
-  await expect(nesa).toHaveValue('RW2026/1001');
+  await fillAndHold(nesa, 'RW2026/1001');
   await submitFormStep(page, {
     step: 'education',
     source: nesa,
