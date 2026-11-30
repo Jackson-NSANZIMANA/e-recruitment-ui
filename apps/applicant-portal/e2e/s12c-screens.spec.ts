@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect as baseExpect, test, type Page } from '@playwright/test';
+import { fillAndHold } from './wizard-input';
 
 // The first visit to a lazily compiled route in a dev server is slow; assertions wait for it.
 const expect = baseExpect.configure({ timeout: 20_000 });
@@ -77,7 +78,7 @@ test('wizard: the declaration step shows identity as recorded by NIDA, read-only
   await page.getByLabel(/recruitment category/i).click();
   await page.getByRole('option', { name: 'RDF reserve force — A-Level' }).click();
   await page.getByRole('button', { name: /^next$/i }).click();
-  await page.getByLabel(/nesa index number/i).fill('RW2026/1001');
+  await fillAndHold(page.getByLabel(/nesa index number/i), 'RW2026/1001');
   await page.getByRole('button', { name: /^next$/i }).click();
   const block = page.getByTestId('nida-identity');
   await expect(block).toContainText('TEST Person');
@@ -97,7 +98,7 @@ test('wizard: a failed identity read never blocks the application', async ({ pag
   await page.getByLabel(/recruitment category/i).click();
   await page.getByRole('option', { name: 'RDF reserve force — A-Level' }).click();
   await page.getByRole('button', { name: /^next$/i }).click();
-  await page.getByLabel(/nesa index number/i).fill('RW2026/1001');
+  await fillAndHold(page.getByLabel(/nesa index number/i), 'RW2026/1001');
   await page.getByRole('button', { name: /^next$/i }).click();
   await expect(page.getByText(/could not show your NIDA details/i)).toBeVisible();
   await expect(page.getByRole('button', { name: /i agree/i })).toBeVisible();

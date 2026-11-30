@@ -1,4 +1,5 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
+import { fillAndHold } from './wizard-input';
 
 /**
  * Campaign-bound filing (ADR-027, ADR-030) over the real bundle, with the edge
@@ -47,7 +48,7 @@ async function walkToReview(page: Page): Promise<void> {
   await page.getByLabel(/recruitment category/i).click();
   await page.getByText('RDF general enlistment', { exact: true }).click();
   await page.getByRole('button', { name: /^next$/i }).click();
-  await page.getByLabel(/nesa index number/i).fill('RW2026/1001');
+  await fillAndHold(page.getByLabel(/nesa index number/i), 'RW2026/1001');
   await page.getByRole('button', { name: /^next$/i }).click();
   await page.getByRole('button', { name: /i agree/i }).click();
 }
@@ -77,7 +78,9 @@ test('a retry of the same intent reuses the key and is shown as a replay, not a 
   await expect(page.getByText(/application could not be submitted|offline|connection/i).first()).toBeVisible({ timeout: 15_000 });
   await submit(page);
 
-  await expect(page.getByText(/replayed — previous filing confirmed/i)).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText(/application already received/i)).toBeVisible({ timeout: 15_000 });
+  // The replay says it was not filed twice and still gives the code to keep.
+  await expect(page.getByTestId('submission-confirmation')).toContainText(/not filed twice.*RDF-10001/i);
   expect(keys).toHaveLength(2); // one request per click: the client never retries a write itself
   expect(keys[0]).toMatch(/^[0-9a-f-]{36}$/i);
   expect(keys[1]).toBe(keys[0]);
@@ -113,7 +116,12 @@ test('KEY_REUSED offers a new attempt, and the new attempt carries a new key', a
   await page.getByRole('button', { name: /new attempt|start a new|try a new/i }).click({ timeout: 15_000 });
   await submit(page);
 
-  await expect(page.getByText(/submitted — application filed/i)).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText(/application received/i)).toBeVisible({ timeout: 15_000 });
+  // The confirmation in plain words: the code to keep, then what happens next (checks, documents, QR + SMS).
+  await expect(page.getByTestId('submission-confirmation')).toContainText(/has been received.*RDF-10001/i);
+  await expect(page.getByText(/what happens next/i)).toBeVisible();
+  await expect(page.getByText(/your exam QR code appears/i)).toBeVisible();
+  await expect(page.locator('body')).not.toContainText(/backend|idempotency/i);
   expect(keys).toHaveLength(2);
   expect(keys[1]).not.toBe(keys[0]);
 });

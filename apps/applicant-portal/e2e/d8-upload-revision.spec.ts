@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page, type Route } from '@playwright/test';
+import { fillAndHold } from './wizard-input';
 
 /**
  * D8 — the citizen's upload journey, in a real browser over the real bundle,
@@ -322,8 +323,7 @@ async function fileApplication(page: Page): Promise<void> {
   // Education → declaration. The value is asserted to have landed before the
   // step is submitted; the readiness gate then blurs and checks validity.
   const nesa = page.getByLabel(/nesa index number/i);
-  await nesa.fill('RW2026/1001');
-  await expect(nesa).toHaveValue('RW2026/1001');
+  await fillAndHold(nesa, 'RW2026/1001');
   await submitFormStep(page, {
     step: 'education',
     source: nesa,
@@ -343,7 +343,7 @@ async function fileApplication(page: Page): Promise<void> {
 
   // The filing itself: a side effect, so it is pressed once and never repeated.
   await page.getByRole('button', { name: /submit application/i }).click();
-  await expect(page.getByText(/submitted — application filed/i)).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText(/application received/i)).toBeVisible({ timeout: 15_000 });
 
   // The panel only mounts inside the filed confirmation.
   await expect(page.getByText(/upload your documents/i)).toBeVisible({ timeout: 15_000 });

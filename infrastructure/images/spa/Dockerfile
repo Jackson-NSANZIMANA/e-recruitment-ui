@@ -50,13 +50,14 @@ RUN USRP_APP="$APP" USRP_EDGE_URL="$VITE_EDGE_URL" USRP_BUILD_SHA="$USRP_BUILD_S
 # golang.org/x/net 0.59.0, both with fixable HIGH CVEs. This stage builds the
 # same Caddy release the way xcaddy does (standard modules only), on a current
 # Go toolchain and with x/net and go-jose raised (go-jose v4.1.5:
-# CVE-2026-116587, HIGH, fixed in v4.1.6). Module downloads are verified against
+# CVE-2026-116587, HIGH, fixed in v4.1.6; x/net v0.60.0: CVE-2026-78661, HIGH,
+# fixed in v0.62.0). Module downloads are verified against
 # sum.golang.org; versions are pinned here, the rest is resolved by Go's
 # minimal version selection, so the build is deterministic. The binary carries
 # no file capability (the stock one does, and fails under `cap_drop: [ALL]`).
 FROM golang:1.27-alpine@sha256:b8c9b82affbbb82a020bbcf998dad2ba9516944ac7e883524642a481a9505e9c AS caddy
 ARG CADDY_VERSION=v2.11.7
-ARG XNET_VERSION=v0.60.0
+ARG XNET_VERSION=v0.62.0
 ARG GO_JOSE_VERSION=v4.1.6
 ENV CGO_ENABLED=0 GOTOOLCHAIN=local GOFLAGS=-trimpath
 WORKDIR /src

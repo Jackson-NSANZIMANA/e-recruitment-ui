@@ -76,7 +76,7 @@ async function applyToRdfRehearsal(page: Page, nesa: string): Promise<void> {
   await page.getByRole('button', { name: /^next$/i }).click();
   await page.getByRole('button', { name: /i agree/i }).click();
   await page.getByRole('button', { name: /submit application/i }).click();
-  await expect(page.getByText(/submitted — application filed|replayed — previous filing confirmed|already_applied — application already exists/i)).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText(/application received|application already received|already_applied — application already exists/i)).toBeVisible({ timeout: 30_000 });
 }
 
 async function myRdfApplication(page: Page): Promise<{ applicationId: string; status: string | null }> {
