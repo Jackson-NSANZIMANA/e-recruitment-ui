@@ -391,9 +391,11 @@ function submissionError(error: Error | null): NormalisedError | null {
   return error instanceof ApiError ? error.normalised : null;
 }
 
-function SubmissionResult({ result, applicationId, agency, error, onNewAttempt }: {
+function SubmissionResult({ result, applicationId, processingCode, agency, error, onNewAttempt }: {
   readonly result: "SUBMITTED" | "REPLAYED" | null;
   readonly applicationId: string | null;
+  /** The application code the citizen quotes to an officer (e.g. RDF-00042), when the edge returned it. */
+  readonly processingCode: string | null;
   readonly agency: Agency | null;
   readonly error: NormalisedError | null;
   readonly onNewAttempt: () => void;
@@ -403,7 +405,18 @@ function SubmissionResult({ result, applicationId, agency, error, onNewAttempt }
     return (
       <SectionMessage appearance="success" title={result === "REPLAYED" ? t("apply.replay_title") : t("apply.success_title")} headingLevel="h4" aria-live="polite">
         <Stack space="space.200">
-          <Text size="large">{result === "REPLAYED" ? t("apply.replay_body") : t("apply.success_body")}</Text>
+          {/* The confirmation in plain words: received, the code to keep, and what happens next. */}
+          <Text size="large" testId="submission-confirmation">
+            {result === "REPLAYED"
+              ? (processingCode === null ? t("apply.replay_body_no_code") : t("apply.replay_body", { code: processingCode }))
+              : (processingCode === null ? t("apply.success_body_no_code") : t("apply.success_body", { code: processingCode }))}
+          </Text>
+          <Text size="large" weight="bold">{t("apply.next_title")}</Text>
+          <ol>
+            <li><Text size="large">{t("apply.next_checks")}</Text></li>
+            <li><Text size="large">{t("apply.next_documents")}</Text></li>
+            <li><Text size="large">{t("apply.next_qr")}</Text></li>
+          </ol>
           {applicationId !== null && (
             <Text size="large"><Link to={`/applications/${applicationId}/exam-qr`}>{t("exam_qr.open_link")}</Link>{" · "}<Link to={`/applications/${applicationId}/documents`}>{t("citizen_docs.open_link")}</Link></Text>
           )}
@@ -572,6 +585,7 @@ export default function ApplyPage(): React.ReactElement {
           <SubmissionResult
             result={mutation.data?.outcome ?? null}
             applicationId={mutation.data?.response.applicationId ?? null}
+            processingCode={mutation.data?.response.processingCode ?? null}
             agency={mutation.data?.response.agency ?? null}
             error={offlineAttempt ? { kind: "network" } : submissionError(mutation.error)}
             onNewAttempt={() => { setIdempotencyKey(createUuid()); setOfflineAttempt(false); mutation.reset(); }}

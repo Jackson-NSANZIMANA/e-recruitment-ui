@@ -343,7 +343,7 @@ async function fileApplication(page: Page): Promise<void> {
 
   // The filing itself: a side effect, so it is pressed once and never repeated.
   await page.getByRole('button', { name: /submit application/i }).click();
-  await expect(page.getByText(/submitted — application filed/i)).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText(/application received/i)).toBeVisible({ timeout: 15_000 });
 
   // The panel only mounts inside the filed confirmation.
   await expect(page.getByText(/upload your documents/i)).toBeVisible({ timeout: 15_000 });

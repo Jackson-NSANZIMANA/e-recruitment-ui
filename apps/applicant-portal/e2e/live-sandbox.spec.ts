@@ -83,7 +83,7 @@ async function apply(page: Page, p: Persona, campaignLabelPart: RegExp, category
   await page.getByRole('button', { name: /^next$/i }).click();
   await page.getByRole('button', { name: /i agree/i }).click();
   await page.getByRole('button', { name: /submit application/i }).click();
-  await expect(page.getByText(/submitted — application filed|replayed — previous filing confirmed|already_applied — application already exists/i)).toBeVisible();
+  await expect(page.getByText(/application received|application already received|already_applied — application already exists/i)).toBeVisible();
 }
 
 /** On the documents page: wait for the clearance block, and give the number if one is wanted (a same-day re-run finds a later state). */
@@ -130,7 +130,7 @@ test('A: RDF regular - banner, picker, NIDA pre-fill, apply, clearance number, p
   await expect(block.getByRole('textbox')).toHaveCount(0);
   await page.getByRole('button', { name: /i agree/i }).click();
   await page.getByRole('button', { name: /submit application/i }).click();
-  await expect(page.getByText(/submitted — application filed|replayed — previous filing confirmed|already_applied — application already exists/i)).toBeVisible();
+  await expect(page.getByText(/application received|application already received|already_applied — application already exists/i)).toBeVisible();
 
   const applicationId = await myApplicationId(page, 'RDF');
   await page.goto(`/applications/${applicationId}/documents`);
