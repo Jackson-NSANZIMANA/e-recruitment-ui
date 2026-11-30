@@ -1,0 +1,33 @@
+{
+  "service": "background-vetting-service",
+  "cases": [
+    {
+      "id": "clearance-precheck-verified",
+      "schema": "ClearancePrecheckOk",
+      "expect": "accept",
+      "why": "ADR-055: Irembo vouches for the certificate and it is the applicant's. One closed code, nothing else.",
+      "value": {
+        "outcome": "VERIFIED"
+      }
+    },
+    {
+      "id": "clearance-precheck-required",
+      "schema": "ClearancePrecheckOk",
+      "expect": "accept",
+      "why": "ADR-055 §2.5: asked without a number, this campaign asks the category for a certificate. Irembo was not called.",
+      "value": {
+        "outcome": "REQUIRED"
+      }
+    },
+    {
+      "id": "clearance-precheck-rejects-holder",
+      "schema": "ClearancePrecheckOk",
+      "expect": "reject",
+      "why": "No holder name, date or number may ride on the answer.",
+      "value": {
+        "outcome": "VERIFIED",
+        "holderName": "X"
+      }
+    }
+  ]
+}

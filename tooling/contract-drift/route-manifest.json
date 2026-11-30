@@ -314,6 +314,26 @@
           "constant": "ME_IDENTITY_PATH",
           "controller": "own-identity.controller.ts",
           "mounted": true
+        },
+        {
+          "method": "POST",
+          "path": "/v1/applicants/me/precheck/education",
+          "auth": [
+            "applicant-session"
+          ],
+          "constant": "ME_PRECHECK_EDUCATION_PATH",
+          "controller": "applicant-precheck.controller.ts",
+          "mounted": true
+        },
+        {
+          "method": "POST",
+          "path": "/v1/applicants/me/precheck/clearance",
+          "auth": [
+            "applicant-session"
+          ],
+          "constant": "ME_PRECHECK_CLEARANCE_PATH",
+          "controller": "applicant-precheck.controller.ts",
+          "mounted": true
         }
       ]
     },
@@ -696,6 +716,16 @@
           "constant": "DEGREE_CHECK_PATH",
           "controller": "degree.controller.ts",
           "mounted": true
+        },
+        {
+          "method": "POST",
+          "path": "/v1/eligibility/education-precheck",
+          "auth": [
+            "system"
+          ],
+          "constant": "EDUCATION_PRECHECK_PATH",
+          "controller": "education-precheck.controller.ts",
+          "mounted": true
         }
       ]
     },
@@ -862,10 +892,21 @@
       "routes": []
     },
     "background-vetting-service": {
-      "controllerDir": null,
-      "controllerDirNote": "No HTTP adapters. Probes only. The criminal-clearance gate runs entirely off the backbone.",
+      "controllerDir": "services/background-vetting-service/src/adapters/http",
+      "controllerDirNote": "One business route: the pre-submission certificate check (ADR-055), served only in the Irembo certificate mode. Verdicts still run entirely off the backbone.",
       "readinessCallback": true,
-      "routes": []
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/v1/clearance/precheck",
+          "auth": [
+            "system"
+          ],
+          "constant": "CLEARANCE_PRECHECK_PATH",
+          "controller": "clearance-precheck.controller.ts",
+          "mounted": true
+        }
+      ]
     },
     "notification-service": {
       "controllerDir": null,

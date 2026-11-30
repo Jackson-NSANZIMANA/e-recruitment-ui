@@ -286,7 +286,8 @@
     "network": "Ntibishoboka guhuza. Reba umuyoboro wawe wa interineti.",
     "not_found": "Iyi nyandiko ntiyabonetse.",
     "forbidden": "Nta burenganzira ufite bwo gukora iki gikorwa.",
-    "validation": "Kosora amakosa akurikira mbere yo gukomeza."
+    "validation": "Kosora amakosa akurikira mbere yo gukomeza.",
+    "staff_session": "Iyi mushakisha yinjiriwemo konti y’umukozi (urubuga rw’abakozi). Sohoka muri iyo konti, cyangwa ukoreshe indi mushakisha cyangwa idirishya ryihariye, hanyuma wongere winjire ukoresheje konti yawe."
   },
   "offline": {
     "banner": "Nta interineti ufite. Impinduka zizahuzwa igihe uzongera guhuza.",

@@ -18,6 +18,9 @@
 
 import type { z } from 'zod';
 import type {
-
+  ClearancePrecheckOkSchema,
+  ClearancePrecheckRequestSchema,
 } from './background-vetting-service.zod.js';
 
+export type ClearancePrecheckOk = z.infer<typeof ClearancePrecheckOkSchema>;
+export type ClearancePrecheckRequest = z.infer<typeof ClearancePrecheckRequestSchema>;

@@ -17,6 +17,7 @@
 // Route table (method, path, auth kinds, reach):
 //   POST /v1/eligibility/age-check                      system             service-internal
 //   POST /v1/eligibility/education-check                system             service-internal
+//   POST /v1/eligibility/education-precheck             system             service-internal
 //   POST /v1/eligibility/degree-check                   system             service-internal
 //   GET  /health                                        none               service-internal
 //   GET  /ready                                         none               service-internal
@@ -187,6 +188,19 @@ export const EducationEvaluatedSchema = z
     "reason": z.string().nullable(),
   });
 
+export const EducationPrecheckOkSchema = z
+  .strictObject({
+    "outcome": z.enum(['PASSED', 'REVIEW_REQUIRED', 'RESULTS_NOT_PUBLISHED', 'NOT_MATCHED', 'REQUIREMENT_NOT_MET']),
+  });
+
+export const EducationPrecheckRequestSchema = z
+  .strictObject({
+    "applicantId": z.string().guid(),
+    "campaignCode": z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),
+    "category": z.string(),
+    "nesaIndexNumber": z.string().max(64),
+  });
+
 export const NesaUnavailable503Schema = z
   .strictObject({
     "error": z.literal('NESA_UNAVAILABLE'),
@@ -278,6 +292,24 @@ export const eligibilityServiceOperations = {
       "422": NesaRecordNotFound422Schema,
       "500": InternalError500Schema,
       "503": EducationUnavailable503Schema,
+    },
+  },
+  "precheckEducationEligibility": {
+    method: "POST",
+    path: "/v1/eligibility/education-precheck",
+    auth: ["system"],
+    reach: "service-internal",
+    request: EducationPrecheckRequestSchema,
+    requestMediaType: "application/json",
+    query: [],
+    responses: {
+      "200": EducationPrecheckOkSchema,
+      "400": null,
+      "401": Unauthenticated401Schema,
+      "403": Forbidden403Schema,
+      "404": null,
+      "409": null,
+      "503": null,
     },
   },
   "checkDegreeEligibility": {

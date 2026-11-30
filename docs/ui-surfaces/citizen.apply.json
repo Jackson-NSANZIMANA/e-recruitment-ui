@@ -27,7 +27,9 @@
     "submitMyApplication",
     "getMyDocumentChecklist",
     "attachMyClearanceCertificate",
-    "uploadMyDocument"
+    "uploadMyDocument",
+    "precheckMyEducation",
+    "precheckMyClearance"
   ],
   "ads": [
     {
@@ -80,6 +82,27 @@
         "POLICY",
         "FALLBACK"
       ]
+    },
+    {
+      "surface": "registry-checks",
+      "required": [
+        "checking",
+        "passed",
+        "officer-review",
+        "blocked",
+        "registry-outage",
+        "certificate-not-required",
+        "staff-session"
+      ],
+      "source": "apps/applicant-portal/src/routes/apply/prechecks.ts",
+      "evidence": [
+        "canContinue",
+        "NOT_MATCHED",
+        "REQUIREMENT_NOT_MET",
+        "g2gUnavailable",
+        "CAMPAIGN_NOT_OPEN",
+        "WRONG_SESSION_KIND"
+      ]
     }
   ],
   "accessibility": [
@@ -92,7 +115,9 @@
     "apps/applicant-portal/e2e/offline.spec.ts",
     "apps/applicant-portal/e2e/s12c-screens.spec.ts",
     "apps/applicant-portal/src/routes/apply/required-documents.test.ts",
-    "apps/applicant-portal/src/routes/apply/documents-panel.test.tsx"
+    "apps/applicant-portal/src/routes/apply/documents-panel.test.tsx",
+    "apps/applicant-portal/src/routes/apply/prechecks.test.ts",
+    "apps/applicant-portal/e2e/registry-checks.spec.ts"
   ],
   "rules": {
     "browserTransport": "operation-id-only",

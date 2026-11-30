@@ -31,6 +31,8 @@
 export const G2G_UNAVAILABLE_CODES: readonly string[] = [
   'NIDA_UNAVAILABLE',
   'NESA_UNAVAILABLE',
+  // ADR-055: the Irembo certificate registry, asked by the wizard's certificate check.
+  'IREMBO_UNAVAILABLE',
   'RIB_UNAVAILABLE',
   'HEC_UNAVAILABLE',
   'SCANNER_UNAVAILABLE',

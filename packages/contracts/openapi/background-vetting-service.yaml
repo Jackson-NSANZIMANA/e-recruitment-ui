@@ -1,12 +1,11 @@
 # ════════════════════════════════════════════════════════════════
-# background-vetting-service — NO BUSINESS HTTP SURFACE.
+# background-vetting-service — ONE business route, and no verdict over HTTP.
 #
-# HAND-AUTHORED from src/main.ts at backend SHA 06d9f9b. This service has no
-# src/adapters/http directory and passes no business routes to startHttpServer.
-# It is authored here anyway, with an empty business surface, because an ABSENT
-# document and a document that says "nothing here" are different claims, and
-# only the second one can be verified. The drift checker asserts this emptiness
-# on every run: the day someone mounts a route here, this file goes red.
+# HAND-AUTHORED from src/main.ts and src/adapters/http. Verdicts run entirely
+# off the backbone. The one business route is the apply wizard's certificate
+# check BEFORE submission (ADR-055): service-internal, served only in the Irembo
+# certificate mode, and it records nothing. The drift checker asserts this
+# surface on every run.
 # ════════════════════════════════════════════════════════════════
 openapi: "3.1.0"
 
@@ -17,10 +16,10 @@ info:
     The criminal-clearance gate. Consumes applicant.submitted, calls the RIB gateway, emits vetting.rib for application-service to project.
 
 
-    THERE IS NO HTTP WAY TO TRIGGER OR READ A CLEARANCE. The gate runs entirely off the backbone. An officer console cannot re-run a clearance, see why one failed, or read its raw verdict; only the projected criminalClearanceStatus on the application detail read is visible.
+    THERE IS NO HTTP WAY TO TRIGGER OR READ A CLEARANCE VERDICT. The gate runs entirely off the backbone. The one route checks a certificate for the apply wizard before submission and records nothing (ADR-055). An officer console cannot re-run a clearance, see why one failed, or read its raw verdict; only the projected criminalClearanceStatus on the application detail read is visible.
   x-usrp-backend-sha: "6584a1a160e5008c26c0c744b0988b7eb7cd58c5"
   x-usrp-service-port-var: "PORT_BACKGROUND_VETTING_SERVICE"
-  x-usrp-business-routes: 0
+  x-usrp-business-routes: 1
 
 paths:
   /health:
@@ -54,3 +53,74 @@ paths:
           description: "Dependencies reachable."
         "503":
           description: "A dependency is unreachable."
+
+  /v1/clearance/precheck:
+    post:
+      operationId: "precheckClearanceCertificate"
+      summary: "The Irembo certificate check the apply wizard runs BEFORE submission (ADR-055)"
+      description: >-
+        SERVICE-INTERNAL; identity-service asks on the citizen's behalf. Served
+        only when CLEARANCE_MODE=IREMBO_CERTIFICATE. Without
+        clearanceCertificateNumber it answers only REQUIRED or NOT_REQUIRED
+        (the campaign's required documents, resolved as the checklist resolves
+        them) and Irembo is not called. With it, decideClearance runs with the
+        campaign's clearance values and today's Kigali date. NOTHING is
+        recorded. NOT_MATCHED covers an unknown certificate and someone else's.
+      x-usrp-auth: ["system"]
+      x-usrp-reach: "service-internal"
+      x-usrp-source: "src/adapters/http/clearance-precheck.controller.ts (CLEARANCE_PRECHECK_PATH)"
+      x-usrp-verified: "controller-verbatim"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClearancePrecheckRequest"
+      responses:
+        "200":
+          description: "An answer the citizen can act on."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClearancePrecheckOk"
+        "400":
+          description: "Shape error on applicantId, campaignCode, category or the number."
+        "401":
+          description: "No or invalid bearer token."
+        "403":
+          description: "Not a system principal."
+        "404":
+          description: "No such applicant."
+        "409":
+          description: "CAMPAIGN_NOT_OPEN or IDENTITY_NOT_VERIFIED."
+        "503":
+          description: "IREMBO_UNAVAILABLE or VETTING_STORE_UNAVAILABLE: never an answer about the citizen."
+
+components:
+  schemas:
+    ClearancePrecheckRequest:
+      type: "object"
+      additionalProperties: false
+      required: ["applicantId", "campaignCode", "category"]
+      properties:
+        applicantId:
+          type: "string"
+          format: "uuid"
+        campaignCode:
+          type: "string"
+          pattern: "^[A-Za-z0-9_-]{1,64}$"
+        category:
+          type: "string"
+        clearanceCertificateNumber:
+          type: "string"
+          minLength: 1
+          maxLength: 64
+
+    ClearancePrecheckOk:
+      type: "object"
+      additionalProperties: false
+      required: ["outcome"]
+      properties:
+        outcome:
+          type: "string"
+          enum: ["REQUIRED", "NOT_REQUIRED", "VERIFIED", "VERIFIED_CONTENT_REVIEW", "REVIEW_REQUIRED", "MALFORMED", "NOT_MATCHED", "NOT_VALID", "WRONG_TYPE", "EXPIRED"]

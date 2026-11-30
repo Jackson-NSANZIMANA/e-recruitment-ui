@@ -286,7 +286,8 @@
     "network": "Unable to connect. Check your internet connection.",
     "not_found": "This record could not be found.",
     "forbidden": "You don't have permission to perform this action.",
-    "validation": "Please fix the errors below before continuing."
+    "validation": "Please fix the errors below before continuing.",
+    "staff_session": "This browser is signed in to a staff account (the officer console). Sign out of it, or use another browser or a private window, then sign in again as yourself."
   },
   "offline": {
     "banner": "You're offline. Changes will sync when you reconnect.",

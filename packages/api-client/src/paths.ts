@@ -58,6 +58,10 @@ export const EDGE_OPERATIONS = [
   // retry is safe because the staged verification record is idempotent, and
   // that is the caller's decision to make, not the transport's.
   { id: 'attachMyClearanceCertificate', method: 'POST', edgePath: '/edge/v1/me/applications/clearance-certificate', upstreamOperationId: 'attachMyClearanceCertificate', session: 'applicant', retryOnG2G: false, composition: 'single' },
+  // ADR-055: the wizard's checks BEFORE submission. They record nothing, but each calls a government
+  // registry, so the edge never retries them: the citizen asks again.
+  { id: 'precheckMyEducation', method: 'POST', edgePath: '/edge/v1/me/precheck/education', upstreamOperationId: 'precheckMyEducation', session: 'applicant', retryOnG2G: false, composition: 'single' },
+  { id: 'precheckMyClearance', method: 'POST', edgePath: '/edge/v1/me/precheck/clearance', upstreamOperationId: 'precheckMyClearance', session: 'applicant', retryOnG2G: false, composition: 'single' },
   { id: 'getDocumentChecklist', method: 'GET', edgePath: '/edge/v1/applications/document-checklist', upstreamOperationId: 'getDocumentChecklist', session: 'officer', retryOnG2G: true, composition: 'single' },
   { id: 'verifyDocumentAtVenue', method: 'POST', edgePath: '/edge/v1/applications/documents/verify-at-venue', upstreamOperationId: 'verifyDocumentAtVenue', session: 'officer', retryOnG2G: false, composition: 'single' },
   { id: 'uploadMyDocument', method: 'POST', edgePath: '/edge/v1/me/applications/documents', upstreamOperationId: 'uploadMyDocument', session: 'applicant', retryOnG2G: false, composition: 'single' },

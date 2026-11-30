@@ -68,6 +68,11 @@ export const identityKeys = {
   mine: ['identity', 'mine'] as const,
 };
 
+/** ADR-055: whether a campaign asks a category for a criminal-record certificate (asked before submission). */
+export const precheckKeys = {
+  clearanceRequired: (campaignCode: string, category: string) => ['precheck', 'clearance-required', campaignCode, category] as const,
+};
+
 export const documentKeys = {
   all: ['documents'] as const,
   mine: (applicationId: string) => ['documents', 'checklist', 'mine', applicationId] as const,
@@ -146,6 +151,13 @@ export const INVALIDATION_MAP: Readonly<Record<string, readonly InvalidationTarg
    * and its screen polls while the clearance is VERIFYING.
    */
   attachMyClearanceCertificate: [],
+
+  /**
+   * ADR-055: the wizard's checks before submission decide and record nothing, so
+   * no cached view can be stale because of them.
+   */
+  precheckMyEducation: [],
+  precheckMyClearance: [],
 
   fileMyErasureRequest: ['applicant:erasure-request'],
 

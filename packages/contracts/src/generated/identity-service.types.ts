@@ -82,6 +82,12 @@ import type {
   OtpChallenged202Schema,
   OtpRequestBodySchema,
   OtpVerifyBodySchema,
+  PrecheckClearanceOkSchema,
+  PrecheckClearanceRequestSchema,
+  PrecheckEducationOkSchema,
+  PrecheckEducationRequestSchema,
+  PrecheckRefused409Schema,
+  PrecheckUnavailable503Schema,
   RefusedNotAcceptingDocuments409Schema,
   SubmitApplicationRequestSchema,
   SubmitApplicationResponseSchema,
@@ -163,6 +169,12 @@ export type OnboardingExpired401 = z.infer<typeof OnboardingExpired401Schema>;
 export type OtpChallenged202 = z.infer<typeof OtpChallenged202Schema>;
 export type OtpRequestBody = z.infer<typeof OtpRequestBodySchema>;
 export type OtpVerifyBody = z.infer<typeof OtpVerifyBodySchema>;
+export type PrecheckClearanceOk = z.infer<typeof PrecheckClearanceOkSchema>;
+export type PrecheckClearanceRequest = z.infer<typeof PrecheckClearanceRequestSchema>;
+export type PrecheckEducationOk = z.infer<typeof PrecheckEducationOkSchema>;
+export type PrecheckEducationRequest = z.infer<typeof PrecheckEducationRequestSchema>;
+export type PrecheckRefused409 = z.infer<typeof PrecheckRefused409Schema>;
+export type PrecheckUnavailable503 = z.infer<typeof PrecheckUnavailable503Schema>;
 export type RefusedNotAcceptingDocuments409 = z.infer<typeof RefusedNotAcceptingDocuments409Schema>;
 export type SubmitApplicationRequest = z.infer<typeof SubmitApplicationRequestSchema>;
 export type SubmitApplicationResponse = z.infer<typeof SubmitApplicationResponseSchema>;

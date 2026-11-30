@@ -17,6 +17,7 @@ import {
   useMyIdentity,
   usePublicCampaign,
   usePublicCampaigns,
+  useAttachMyClearanceCertificate,
   useSubmitMyApplication,
   useUploadMyDocument,
   type NormalisedError,
@@ -30,6 +31,8 @@ import { EDGE_BASE_URL } from "../../env.js";
 import { nidaRows, sexKey } from "./nida-identity.js";
 import { CategoryRules } from "./CategoryRules.js";
 import { backendOutcome, DocumentsPanel } from "../documents/DocumentsPanel.js";
+import { CertificateStep, NesaIndexCheck, type EducationStanding } from "./RegistryChecks.js";
+import { isStaffSession, type CertificateStanding } from "./prechecks.js";
 
 // The documents panel lives with the documents screen; it is re-exported for the apply journey's tests.
 export { DocumentsPanel };
@@ -53,9 +56,16 @@ interface WizardData {
   /** Exactly one of these is required by the backend's category rule. */
   readonly nesaIndexNumber?: string;
   readonly hecRegistrationNumber?: string;
+  /**
+   * ADR-055: what the NESA check said about the index, before submission. Not part of the request
+   * body: the check after submission is the record. A closed code only, never a mark or a school.
+   */
+  readonly educationCheck?: EducationStanding;
   /** Local acknowledgement; deliberately not part of the edge request body. */
   readonly declaration?: boolean;
 }
+
+const EDUCATION_STANDINGS: readonly string[] = ["PASSED", "REVIEW_REQUIRED", "RESULTS_NOT_PUBLISHED", "UNCHECKED"];
 
 function createUuid(): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") return crypto.randomUUID();
@@ -87,6 +97,7 @@ function loadDraft(): WizardData {
       category?: ApplicationCategory;
       nesaIndexNumber?: string;
       hecRegistrationNumber?: string;
+      educationCheck?: EducationStanding;
       declaration?: boolean;
     } = {};
     const campaignCode = raw["campaignCode"];
@@ -105,6 +116,8 @@ function loadDraft(): WizardData {
     if (category !== undefined) draft.category = category;
     if (typeof nesaIndexNumber === "string") draft.nesaIndexNumber = nesaIndexNumber;
     if (typeof hecRegistrationNumber === "string") draft.hecRegistrationNumber = hecRegistrationNumber;
+    const educationCheck = raw["educationCheck"];
+    if (typeof educationCheck === "string" && EDUCATION_STANDINGS.includes(educationCheck)) draft.educationCheck = educationCheck as EducationStanding;
     if (raw["declaration"] === true) draft.declaration = true;
     return draft;
   } catch {
@@ -284,6 +297,20 @@ function StepEducation({ data, onNext, onBack }: {
 }): React.ReactElement {
   const { t } = useTranslation();
   const path = academicPathFor(data.category);
+  // ADR-055: a NESA index is checked with NESA before the citizen can go on.
+  if (path === "NESA" && data.campaignCode !== undefined && data.category !== undefined) {
+    return (
+      <NesaIndexCheck
+        key={`${data.campaignCode}:${data.category}`}
+        client={client}
+        campaignCode={data.campaignCode}
+        category={data.category}
+        initialValue={data.nesaIndexNumber ?? ""}
+        onNext={onNext}
+        onBack={onBack}
+      />
+    );
+  }
   return (
     <Form<{ nesaIndexNumber?: string; hecRegistrationNumber?: string }>
       onSubmit={(values) => {
@@ -340,6 +367,14 @@ function NidaIdentityBlock(): React.ReactElement | null {
   const identity = useMyIdentity(client);
   if (identity.isPending) return null;
   if (identity.isError) {
+    // A staff session in this browser is not a NIDA problem: say what it is (EDGE_WRONG_SESSION_KIND).
+    if (isStaffSession(submissionError(identity.error))) {
+      return (
+        <SectionMessage appearance="error" title={t("apply.staff_session_title")} headingLevel="h3" testId="staff-session">
+          <Text size="large">{t("apply.precheck.staff_session")}</Text>
+        </SectionMessage>
+      );
+    }
     return <SectionMessage appearance="information"><Text size="large">{t("apply.nida_unavailable")}</Text></SectionMessage>;
   }
   const label = (key: string, value: string | null): string => {
@@ -391,16 +426,21 @@ function submissionError(error: Error | null): NormalisedError | null {
   return error instanceof ApiError ? error.normalised : null;
 }
 
-function SubmissionResult({ result, applicationId, processingCode, agency, error, onNewAttempt }: {
+type AttachState = "NONE" | "SENDING" | "SENT" | "FAILED";
+
+function SubmissionResult({ result, applicationId, processingCode, agency, error, attach, onNewAttempt }: {
   readonly result: "SUBMITTED" | "REPLAYED" | null;
   readonly applicationId: string | null;
   /** The application code the citizen quotes to an officer (e.g. RDF-00042), when the edge returned it. */
   readonly processingCode: string | null;
   readonly agency: Agency | null;
   readonly error: NormalisedError | null;
+  /** ADR-055: the certificate number checked in the wizard, attached right after submission. */
+  readonly attach: AttachState;
   readonly onNewAttempt: () => void;
 }): React.ReactElement | null {
   const { t } = useTranslation();
+  const { t: ta } = useTranslation(CITIZEN_APPLY_NAMESPACES);
   if (result !== null) {
     return (
       <SectionMessage appearance="success" title={result === "REPLAYED" ? t("apply.replay_title") : t("apply.success_title")} headingLevel="h4" aria-live="polite">
@@ -411,6 +451,11 @@ function SubmissionResult({ result, applicationId, processingCode, agency, error
               ? (processingCode === null ? t("apply.replay_body_no_code") : t("apply.replay_body", { code: processingCode }))
               : (processingCode === null ? t("apply.success_body_no_code") : t("apply.success_body", { code: processingCode }))}
           </Text>
+          {attach !== "NONE" && (
+            <Text size="large" testId="certificate-attach">
+              {attach === "SENDING" ? ta("apply.attach.sending") : attach === "SENT" ? ta("apply.attach.sent") : ta("apply.attach.failed")}
+            </Text>
+          )}
           <Text size="large" weight="bold">{t("apply.next_title")}</Text>
           <ol>
             <li><Text size="large">{t("apply.next_checks")}</Text></li>
@@ -442,8 +487,13 @@ function SubmissionResult({ result, applicationId, processingCode, agency, error
       body = t("apply.session_body");
       break;
     case "forbidden":
-      title = t("apply.session_title");
-      body = t("apply.forbidden_body");
+      if (isStaffSession(error)) {
+        title = ta("apply.staff_session_title");
+        body = ta("apply.precheck.staff_session");
+      } else {
+        title = t("apply.session_title");
+        body = t("apply.forbidden_body");
+      }
       break;
     case "badRequest":
     case "unprocessable":
@@ -502,8 +552,13 @@ function SubmissionResult({ result, applicationId, processingCode, agency, error
 
 export default function ApplyPage(): React.ReactElement {
   const { t } = useTranslation();
+  const { t: ta } = useTranslation(CITIZEN_APPLY_NAMESPACES);
   const [step, setStep] = useState(0);
   const [data, setData] = useState<WizardData>(loadDraft);
+  // ADR-055: the certificate as the wizard found it. In memory only: the number is never put in the draft.
+  const [certificate, setCertificate] = useState<CertificateStanding | null>(null);
+  const attach = useAttachMyClearanceCertificate(client);
+  const [attachState, setAttachState] = useState<AttachState>("NONE");
   const [idempotencyKey, setIdempotencyKey] = useState(createUuid);
   const [offlineAttempt, setOfflineAttempt] = useState(false);
   const mutation = useSubmitMyApplication(client);
@@ -512,6 +567,7 @@ export default function ApplyPage(): React.ReactElement {
     t("apply.steps.campaign"),
     t("apply.steps.category"),
     t("apply.steps.education"),
+    ta("apply.step_certificate"),
     t("apply.steps.declaration"),
     t("apply.steps.review"),
   ];
@@ -529,6 +585,10 @@ export default function ApplyPage(): React.ReactElement {
     }
     setData(updated);
     saveDraft(updated);
+    if (patch.campaignCode !== undefined || patch.category !== undefined) {
+      // Another campaign or category asks its own question about the certificate.
+      setCertificate(null);
+    }
     if (patch.campaignCode !== undefined || patch.category !== undefined || patch.nesaIndexNumber !== undefined || patch.hecRegistrationNumber !== undefined) {
       // A changed request body is a new filing attempt. A retry without edits
       // keeps the existing UUID so the edge can replay safely.
@@ -555,22 +615,59 @@ export default function ApplyPage(): React.ReactElement {
       ...(path === "NESA" && data.nesaIndexNumber !== undefined ? { nesaIndexNumber: data.nesaIndexNumber } : {}),
       ...(path === "HEC" && data.hecRegistrationNumber !== undefined ? { hecRegistrationNumber: data.hecRegistrationNumber } : {}),
     };
+    let applicationId: string;
     try {
-      await mutation.mutateAsync({ input, idempotencyKey });
+      const answer = await mutation.mutateAsync({ input, idempotencyKey });
       setOfflineAttempt(false);
       clearDraft();
+      applicationId = answer.response.applicationId;
     } catch {
       // The accessible result below is the user-facing error surface.
+      return;
+    }
+    // ADR-055: the certificate checked in the wizard is attached to the application it belongs to. That
+    // attach is the verification of record (ADR-048 §2.3); a failure leaves the documents page to take it.
+    const number = certificate === null || certificate.kind === "NOT_REQUIRED" ? null : certificate.number;
+    if (number === null) return;
+    setAttachState("SENDING");
+    try {
+      await attach.mutateAsync({ applicationId, clearanceCertificateNumber: number });
+      setAttachState("SENT");
+    } catch {
+      setAttachState("FAILED");
     }
   };
+
+  const educationReady = path !== "NESA" || data.educationCheck !== undefined;
+  const reviewStatus = (key: "confirmed" | "officer" | "later" | "not_required"): string => ta(`apply.review_status.${key}`);
+  const resultsLine =
+    data.educationCheck === "PASSED" ? reviewStatus("confirmed")
+      : data.educationCheck === "REVIEW_REQUIRED" ? reviewStatus("officer")
+        : reviewStatus("later");
+  const certificateLine =
+    certificate === null ? reviewStatus("later")
+      : certificate.kind === "NOT_REQUIRED" ? reviewStatus("not_required")
+        : certificate.kind === "UNCHECKED" ? reviewStatus("later")
+          : certificate.outcome === "VERIFIED" ? reviewStatus("confirmed")
+            : reviewStatus("officer");
 
   return (
     <WizardLayout title={stepLabels[step] ?? t("apply.title")} currentStep={step} steps={stepLabels} footer={null}>
       {step === 0 && <StepCampaign data={data} onNext={advance} />}
       {step === 1 && <StepCategory data={data} onNext={advance} onBack={back} />}
       {step === 2 && <StepEducation data={data} onNext={advance} onBack={back} />}
-      {step === 3 && <StepDeclaration onNext={advance} onBack={back} />}
-      {step === 4 && (
+      {step === 3 && data.campaignCode !== undefined && data.category !== undefined && (
+        <CertificateStep
+          key={`${data.campaignCode}:${data.category}`}
+          client={client}
+          campaignCode={data.campaignCode}
+          category={data.category}
+          onNext={(standing) => { setCertificate(standing); setStep(4); }}
+          onBack={back}
+        />
+      )}
+      {step === 4 && <StepDeclaration onNext={advance} onBack={back} />}
+      {step === 5 && (
         <Stack space="space.400">
           <SectionMessage title={t("apply.review_title")} headingLevel="h3">
             <Stack space="space.100">
@@ -578,6 +675,8 @@ export default function ApplyPage(): React.ReactElement {
               <Text size="large">{t("apply.review_category")}: {data.category === undefined ? t("apply.not_selected") : t(`apply.categories.${data.category}`)}</Text>
               <Text size="large">{t("apply.review_agency")}: {data.category === undefined ? t("apply.not_selected") : CATEGORY_AGENCY[data.category]}</Text>
               <Text size="large">{t("apply.review_credential")}: {path === "NESA" ? data.nesaIndexNumber : data.hecRegistrationNumber}</Text>
+              {path === "NESA" && <Text size="large" testId="review-results">{ta("apply.review_results")}: {resultsLine}</Text>}
+              <Text size="large" testId="review-certificate">{ta("apply.review_certificate")}: {certificateLine}</Text>
               <Text size="large">{t("apply.review_declaration")}: {data.declaration === true ? t("apply.yes") : t("apply.no")}</Text>
             </Stack>
           </SectionMessage>
@@ -588,11 +687,12 @@ export default function ApplyPage(): React.ReactElement {
             processingCode={mutation.data?.response.processingCode ?? null}
             agency={mutation.data?.response.agency ?? null}
             error={offlineAttempt ? { kind: "network" } : submissionError(mutation.error)}
+            attach={attachState}
             onNewAttempt={() => { setIdempotencyKey(createUuid()); setOfflineAttempt(false); mutation.reset(); }}
           />
           <Inline space="space.200">
             <Button appearance="subtle" onClick={back} isDisabled={mutation.isPending}>{t("actions.back")}</Button>
-            <Button appearance="primary" onClick={() => { void submit(); }} isDisabled={data.declaration !== true || mutation.isPending}>
+            <Button appearance="primary" onClick={() => { void submit(); }} isDisabled={data.declaration !== true || !educationReady || certificate === null || mutation.isPending}>
               {mutation.isPending ? t("apply.submitting") : t("apply.submit")}
             </Button>
           </Inline>

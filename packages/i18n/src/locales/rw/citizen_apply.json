@@ -103,6 +103,56 @@
       "nothing_to_upload": "Nta kindi cyo kohereza: inyandiko zose iyi gahunda isaba zarakiriwe, zaragenzuwe, cyangwa zigenzurwa binyuze kuri IremboGov.",
       "via_irembo": "Bigenzurwa binyuze kuri IremboGov ukoresheje nimero y'ubusabe y'icyemezo cyawe (hepfo)",
       "missing_upload": "Ntiharakirwa: yohereze hepfo, cyangwa uyizane aho gahunda ibera."
-    }
+    },
+    "step_certificate": "Icyemezo cy’ubudakemwa",
+    "precheck": {
+      "nesa_check": "Genzura amanota yanjye",
+      "nesa_checking": "Turimo kugenzura amanota yawe kuri NESA",
+      "nesa_intro": "Turagenzura iyi numero kuri NESA ubu, mbere y’uko usaba: amanota agomba kuba ayawe kandi agahuza n’ibyo iyi gahunda isaba.",
+      "nesa": {
+        "PASSED": "NESA yemeje ko aya ari amanota yawe, kandi ahuje n’ibyo iyi gahunda isaba.",
+        "REVIEW_REQUIRED": "NESA yabonye amanota yawe, ariko umukozi agomba kuyasuzuma mbere y’uko yemerwa. Ushobora gukomeza.",
+        "RESULTS_NOT_PUBLISHED": "NESA ntiratangaza aya manota. Ushobora gukomeza: tuzongera kuyagenzura umaze gusaba.",
+        "NOT_MATCHED": "Ntitwabonye amanota y’iyi numero ari mu mazina yawe. Reba ko wanditse numero yawe bwite y’ikizamini.",
+        "REQUIREMENT_NOT_MET": "Aya ni amanota yawe, ariko ntahuje n’ibyo iyi gahunda isaba muri iki cyiciro. Ntushobora gusaba muri iki cyiciro ukoresheje aya manota."
+      },
+      "cert_intro": "Iyi gahunda isaba icyemezo cy’uko utigeze uhamwa n’icyaha. Gisabe kuri IremboGov, hanyuma wandike hano numero y’ubusabe bwacyo. Turakigenzura kuri Irembo mbere y’uko usaba.",
+      "cert_check": "Genzura kuri Irembo",
+      "cert_checking": "Turimo kugenzura icyemezo cyawe kuri Irembo",
+      "cert_requirement_loading": "Turimo kureba niba iyi gahunda isaba icyemezo cy’uko utigeze uhamwa n’icyaha",
+      "cert_not_required": "Iki cyiciro ntigusaba icyemezo cy’uko utigeze uhamwa n’icyaha: ikigo kigenzura mu bitabo byacyo. Ushobora gukomeza.",
+      "cert_requirement_unknown": "Ntitwabashije kumenya niba iyi gahunda isaba icyemezo cy’uko utigeze uhamwa n’icyaha. Niba ugifite, kigenzure hano. Niba utagifite, ushobora gukomeza ukazagitanga nyuma ku rupapuro rw’inyandiko zawe.",
+      "cert_continue_without": "Komeza utagitanze",
+      "cert": {
+        "VERIFIED": "Irembo yemeje ko iki cyemezo ari icyawe kandi gifite agaciro.",
+        "VERIFIED_CONTENT_REVIEW": "Irembo yemeje ko iki cyemezo ari icyawe kandi gifite agaciro. Umukozi azasoma ibyanditsemo: numara gusaba, ohereza PDF yacyo ku rupapuro rw’inyandiko zawe.",
+        "REVIEW_REQUIRED": "Irembo yabonye icyemezo cyawe, ariko umukozi agomba kugisuzuma mbere y’uko cyemerwa. Ushobora gukomeza.",
+        "MALFORMED": "Iyi numero ntabwo iri mu buryo bukwiye: inyuguti imwe, imibare 12, hanyuma inyuguti cyangwa imibare 4.",
+        "NOT_MATCHED": "Ntitwabonye icyemezo gifite iyi numero kiri mu mazina yawe. Reba ko wanditse numero y’icyemezo cyawe bwite.",
+        "NOT_VALID": "Irembo ivuga ko iki cyemezo kitagifite agaciro. Saba gishya kuri IremboGov.",
+        "WRONG_TYPE": "Iki si icyemezo cy’uko utigeze uhamwa n’icyaha iyi gahunda yemera. Saba icyemezo gikwiye kuri IremboGov, utange numero yacyo.",
+        "EXPIRED": "Iki cyemezo kirashaje kurenza ibyo iyi gahunda yemera. Saba gishya kuri IremboGov."
+      },
+      "unavailable_nesa": "Ntitwabashije kugera kuri NESA ubu. Ushobora gukomeza: amanota yawe azagenzurwa umaze gusaba.",
+      "unavailable_irembo": "Ntitwabashije kugera kuri Irembo ubu. Ushobora gukomeza: icyemezo cyawe kizagenzurwa umaze gusaba.",
+      "unavailable": "Ntitwabashije gukora iri genzura ubu. Ushobora gukomeza: rizakorwa umaze gusaba.",
+      "rate_limited": "Wagenzuye kenshi mu gihe gito. Tegereza umunota umwe, hanyuma ongera ugerageze.",
+      "campaign_closed": "Iyi gahunda ntikiri ifunguye kuri iki cyiciro. Subira inyuma uhitemo ikindi.",
+      "staff_session": "Iyi mushakisha yinjiriwemo konti y’umukozi (urubuga rw’abakozi). Sohoka muri iyo konti, cyangwa ukoreshe indi mushakisha cyangwa idirishya ryihariye, hanyuma wongere winjire ukoresheje konti yawe."
+    },
+    "review_results": "Amanota ya NESA",
+    "review_certificate": "Icyemezo cy’uko utigeze uhamwa n’icyaha",
+    "review_status": {
+      "confirmed": "Byemejwe",
+      "officer": "Byemejwe; umukozi azabisuzuma",
+      "later": "Bizagenzurwa umaze gusaba",
+      "not_required": "Ntibikenewe kuri iki cyiciro"
+    },
+    "attach": {
+      "sending": "Turimo kohereza numero y’icyemezo cyawe hamwe n’ubusabe bwawe",
+      "sent": "Numero y’icyemezo cyawe yoherejwe hamwe n’ubusabe bwawe.",
+      "failed": "Ntitwabashije kohereza numero y’icyemezo cyawe hamwe n’ubusabe bwawe. Yongere uyitange ku rupapuro rw’inyandiko zawe."
+    },
+    "staff_session_title": "Muri iyi mushakisha winjiye nk’umukozi"
   }
 }

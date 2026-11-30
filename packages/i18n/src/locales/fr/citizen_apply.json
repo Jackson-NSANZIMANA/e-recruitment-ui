@@ -103,6 +103,56 @@
       "nothing_to_upload": "Plus rien à téléverser : chaque document demandé par cette campagne est reçu, vérifié ou contrôlé via IremboGov.",
       "via_irembo": "Vérifié via IremboGov avec le numéro de demande de votre certificat (ci-dessous)",
       "missing_upload": "Pas encore reçu : téléversez-le ci-dessous, ou apportez-le sur le lieu."
-    }
+    },
+    "step_certificate": "Casier judiciaire",
+    "precheck": {
+      "nesa_check": "Vérifier mes résultats",
+      "nesa_checking": "Vérification de vos résultats auprès du NESA",
+      "nesa_intro": "Nous vérifions ce numéro auprès du NESA maintenant, avant que vous ne postuliez : les résultats doivent être les vôtres et répondre à ce que demande cette campagne.",
+      "nesa": {
+        "PASSED": "Le NESA confirme que ce sont vos résultats, et ils répondent à ce que demande cette campagne.",
+        "REVIEW_REQUIRED": "Le NESA a trouvé vos résultats, mais un agent doit les examiner avant qu’ils ne comptent. Vous pouvez continuer.",
+        "RESULTS_NOT_PUBLISHED": "Le NESA n’a pas encore publié ces résultats. Vous pouvez continuer : nous les vérifierons de nouveau après votre candidature.",
+        "NOT_MATCHED": "Nous n’avons pas trouvé de résultats à votre nom pour ce numéro. Vérifiez que vous avez saisi votre propre numéro d’examen.",
+        "REQUIREMENT_NOT_MET": "Ce sont bien vos résultats, mais ils ne répondent pas à ce que demande cette campagne dans cette catégorie. Vous ne pouvez pas postuler dans cette catégorie avec ces résultats."
+      },
+      "cert_intro": "Cette campagne demande un extrait de casier judiciaire. Demandez-le sur IremboGov, puis saisissez ici son numéro de demande. Nous le vérifions auprès d’Irembo avant votre candidature.",
+      "cert_check": "Vérifier auprès d’Irembo",
+      "cert_checking": "Vérification de votre certificat auprès d’Irembo",
+      "cert_requirement_loading": "Nous vérifions si cette campagne demande un extrait de casier judiciaire",
+      "cert_not_required": "Cette catégorie ne vous demande pas d’extrait de casier judiciaire : l’agence consulte ses propres registres. Vous pouvez continuer.",
+      "cert_requirement_unknown": "Nous n’avons pas pu vérifier si cette campagne demande un extrait de casier judiciaire. Si vous en avez un, vérifiez-le ici. Sinon, vous pouvez continuer et le donner plus tard sur votre page de documents.",
+      "cert_continue_without": "Continuer sans",
+      "cert": {
+        "VERIFIED": "Irembo confirme que ce certificat est le vôtre et qu’il est valide.",
+        "VERIFIED_CONTENT_REVIEW": "Irembo confirme que ce certificat est le vôtre et qu’il est valide. Un agent lira ce qu’il contient : après votre candidature, téléversez son PDF sur votre page de documents.",
+        "REVIEW_REQUIRED": "Irembo a trouvé votre certificat, mais un agent doit l’examiner avant qu’il ne compte. Vous pouvez continuer.",
+        "MALFORMED": "Ce numéro n’a pas la bonne forme : une lettre, 12 chiffres, puis 4 lettres ou chiffres.",
+        "NOT_MATCHED": "Nous n’avons pas trouvé de certificat à votre nom avec ce numéro. Vérifiez que vous avez saisi le numéro de votre propre certificat.",
+        "NOT_VALID": "Irembo indique que ce certificat n’est plus valide. Demandez-en un nouveau sur IremboGov.",
+        "WRONG_TYPE": "Ce n’est pas un extrait de casier judiciaire accepté par cette campagne. Demandez le bon certificat sur IremboGov et donnez son numéro.",
+        "EXPIRED": "Ce certificat est plus ancien que ce que cette campagne accepte. Demandez-en un nouveau sur IremboGov."
+      },
+      "unavailable_nesa": "Nous n’avons pas pu joindre le NESA pour le moment. Vous pouvez continuer : vos résultats seront vérifiés après votre candidature.",
+      "unavailable_irembo": "Nous n’avons pas pu joindre Irembo pour le moment. Vous pouvez continuer : votre certificat sera vérifié après votre candidature.",
+      "unavailable": "Nous n’avons pas pu faire cette vérification pour le moment. Vous pouvez continuer : elle sera faite après votre candidature.",
+      "rate_limited": "Trop de vérifications en peu de temps. Attendez une minute, puis réessayez.",
+      "campaign_closed": "Cette campagne n’est plus ouverte pour cette catégorie. Revenez en arrière et choisissez-en une autre.",
+      "staff_session": "Ce navigateur est connecté à un compte du personnel (la console des agents). Déconnectez-vous de ce compte, ou utilisez un autre navigateur ou une fenêtre privée, puis reconnectez-vous avec votre propre compte."
+    },
+    "review_results": "Résultats NESA",
+    "review_certificate": "Extrait de casier judiciaire",
+    "review_status": {
+      "confirmed": "Confirmé",
+      "officer": "Confirmé ; un agent l’examinera",
+      "later": "Sera vérifié après votre candidature",
+      "not_required": "Pas nécessaire pour cette catégorie"
+    },
+    "attach": {
+      "sending": "Envoi du numéro de votre certificat avec votre candidature",
+      "sent": "Le numéro de votre certificat a été envoyé avec votre candidature.",
+      "failed": "Nous n’avons pas pu envoyer le numéro de votre certificat avec votre candidature. Donnez-le de nouveau sur votre page de documents."
+    },
+    "staff_session_title": "Vous êtes connecté en tant que personnel dans ce navigateur"
   }
 }
