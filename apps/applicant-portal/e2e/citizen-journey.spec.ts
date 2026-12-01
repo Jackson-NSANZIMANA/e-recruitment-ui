@@ -119,3 +119,30 @@ test('a refused code gets the single code-invalid answer and the citizen stays s
   await expect(page).toHaveURL(/\/login/);
   expect(edge.signedIn).toBe(false);
 });
+
+test('a National ID number that is not 16 digits is caught by the form, and nothing is sent', async ({ page }) => {
+  await mockEdge(page);
+  let sent = 0;
+  await page.route('**/edge/v1/auth/applicant/identity', (route) => { sent += 1; return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ onboardingToken: TOKEN }) }); });
+  await page.goto('/login');
+  await page.getByLabel(/national id number/i).fill(NID.slice(0, 14));
+  await page.getByLabel(/date of birth/i).fill(DOB);
+  await page.getByRole('button', { name: /continue/i }).click();
+  await expect(page.getByTestId('national-id-shape')).toContainText(/has 16 digits/i);
+  // Not the uniform refusal: the shape says nothing about whether an ID exists.
+  await expect(page.getByText(/could not confirm those details/i)).toHaveCount(0);
+  expect(sent).toBe(0);
+});
+
+test('a National ID number typed in groups, as printed on the card, is sent as its 16 digits', async ({ page }) => {
+  await mockEdge(page);
+  const bodies: unknown[] = [];
+  await page.route('**/edge/v1/auth/applicant/identity', (route) => { bodies.push(route.request().postDataJSON()); return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ onboardingToken: TOKEN }) }); });
+  await page.goto('/login');
+  const grouped = `${NID.slice(0, 1)} ${NID.slice(1, 5)} ${NID.slice(5, 6)} ${NID.slice(6, 13)} ${NID.slice(13, 14)} ${NID.slice(14)}`;
+  await page.getByLabel(/national id number/i).fill(grouped);
+  await page.getByLabel(/date of birth/i).fill(DOB);
+  await page.getByRole('button', { name: /continue/i }).click();
+  await expect(page.getByLabel(/mobile phone number/i)).toBeVisible({ timeout: 15_000 });
+  expect(bodies).toEqual([{ nationalId: NID, dateOfBirth: DOB }]);
+});

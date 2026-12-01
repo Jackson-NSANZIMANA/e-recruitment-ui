@@ -22,7 +22,8 @@
     "otp_code": "Six-digit code",
     "signing_in": "Signing in…",
     "invalid_credentials": "That login handle and password were not accepted.",
-    "session_expired": "Your session has expired. Please sign in again."
+    "session_expired": "Your session has expired. Please sign in again.",
+    "national_id_shape": "A National ID number has 16 digits. Check the number on your card."
   },
   "status": {
     "DRAFT": "Draft",

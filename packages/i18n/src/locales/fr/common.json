@@ -22,7 +22,8 @@
     "otp_code": "Code à six chiffres",
     "signing_in": "Connexion…",
     "invalid_credentials": "Cet identifiant et ce mot de passe n'ont pas été acceptés.",
-    "session_expired": "Votre session a expiré. Veuillez vous reconnecter."
+    "session_expired": "Votre session a expiré. Veuillez vous reconnecter.",
+    "national_id_shape": "Un numéro d’identité nationale compte 16 chiffres. Vérifiez le numéro sur votre carte."
   },
   "status": {
     "DRAFT": "Brouillon",

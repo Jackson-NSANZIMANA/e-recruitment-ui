@@ -22,7 +22,8 @@
     "otp_code": "Kode y'imibare itandatu",
     "signing_in": "Kwinjira…",
     "invalid_credentials": "Izina ryo kwinjira n'ijambo banga ntibyemewe.",
-    "session_expired": "Igihe cyo gukorana cyararangiye. Ongera winjire."
+    "session_expired": "Igihe cyo gukorana cyararangiye. Ongera winjire.",
+    "national_id_shape": "Nimero y’indangamuntu igira imibare 16. Reba nimero iri ku ndangamuntu yawe."
   },
   "status": {
     "DRAFT": "Inyandiko itaroherejwe",
