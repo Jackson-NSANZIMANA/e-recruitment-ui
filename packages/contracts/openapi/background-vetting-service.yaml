@@ -17,7 +17,7 @@ info:
 
 
     THERE IS NO HTTP WAY TO TRIGGER OR READ A CLEARANCE VERDICT. The gate runs entirely off the backbone. The one route checks a certificate for the apply wizard before submission and records nothing (ADR-055). An officer console cannot re-run a clearance, see why one failed, or read its raw verdict; only the projected criminalClearanceStatus on the application detail read is visible.
-  x-usrp-backend-sha: "6584a1a160e5008c26c0c744b0988b7eb7cd58c5"
+  x-usrp-backend-sha: "7b7e6ea1cd00861956396e8a057645326da3df82"
   x-usrp-service-port-var: "PORT_BACKGROUND_VETTING_SERVICE"
   x-usrp-business-routes: 1
 
