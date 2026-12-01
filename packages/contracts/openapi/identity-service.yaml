@@ -48,7 +48,7 @@ info:
     THE RAW NATIONAL ID IS REQUEST-ONLY and nationalIdHash appears in NO
     response in this document. The hash is an internal cross-service key; a
     browser that computes or receives one is a leak of a cross-service join key.
-  x-usrp-backend-sha: "6584a1a160e5008c26c0c744b0988b7eb7cd58c5"
+  x-usrp-backend-sha: "7b7e6ea1cd00861956396e8a057645326da3df82"
   x-usrp-service-port-var: "PORT_IDENTITY_SERVICE"
   x-usrp-transport-faults:
     - status: 405
@@ -721,6 +721,106 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UpstreamUnavailable502"
+
+  /v1/applicants/me/precheck/education:
+    post:
+      operationId: "precheckMyEducation"
+      summary: "Check the NESA examination index BEFORE submitting (ADR-055)"
+      description: >-
+        SESSION-AUTHENTICATED; a body that names an applicant is refused. The
+        authoritative NESA rules run (bound to the NIDA identity first, then
+        publication, review, the category and campaign requirements) and
+        NOTHING is recorded. NOT_MATCHED covers both an unknown index and
+        someone else's, so the door is no existence oracle. The index is never
+        echoed.
+      x-usrp-auth: ["applicant-session"]
+      x-usrp-reach: "browser"
+      x-usrp-source: "src/adapters/http/applicant-precheck.controller.ts (ME_PRECHECK_EDUCATION_PATH)"
+      x-usrp-verified: "controller-verbatim"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PrecheckEducationRequest"
+      responses:
+        "200":
+          description: "An answer the citizen can act on."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PrecheckEducationOk"
+        "400":
+          description: "INVALID_REQUEST — a field is missing or out of shape, or the body names an applicant."
+        "401":
+          description: "No applicant session."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InvalidSession401"
+        "409":
+          description: "CAMPAIGN_NOT_OPEN, or NOT_APPLICABLE (a degree category is not on the NESA path)."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PrecheckRefused409"
+        "503":
+          description: "REGISTRY_UNAVAILABLE (NESA could not be asked) or PRECHECK_UNAVAILABLE (the check itself). Never an answer about the citizen."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PrecheckUnavailable503"
+
+  /v1/applicants/me/precheck/clearance:
+    post:
+      operationId: "precheckMyClearance"
+      summary: "Check the Irembo criminal-record certificate BEFORE submitting (ADR-055)"
+      description: >-
+        SESSION-AUTHENTICATED; a body that names an applicant is refused.
+        Without clearanceCertificateNumber it answers only whether this
+        campaign asks this category for a certificate (REQUIRED or
+        NOT_REQUIRED), and Irembo is not called. With it, the authoritative
+        checks run (in force, bound, accepted type, inside the window) and
+        NOTHING is recorded: the number is attached after submission, which is
+        the record. NOT_MATCHED covers both an unknown certificate and someone
+        else's. The number is never echoed.
+      x-usrp-auth: ["applicant-session"]
+      x-usrp-reach: "browser"
+      x-usrp-source: "src/adapters/http/applicant-precheck.controller.ts (ME_PRECHECK_CLEARANCE_PATH)"
+      x-usrp-verified: "controller-verbatim"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PrecheckClearanceRequest"
+      responses:
+        "200":
+          description: "An answer the citizen can act on."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PrecheckClearanceOk"
+        "400":
+          description: "INVALID_REQUEST — a field is missing or out of shape, or the body names an applicant."
+        "401":
+          description: "No applicant session."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InvalidSession401"
+        "409":
+          description: "CAMPAIGN_NOT_OPEN, or NOT_APPLICABLE (the certificate flow is off)."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PrecheckRefused409"
+        "503":
+          description: "REGISTRY_UNAVAILABLE (Irembo could not be asked) or PRECHECK_UNAVAILABLE (the check itself). Never an answer about the citizen."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PrecheckUnavailable503"
 
   /v1/applicants/me/applications/document-checklist:
     get:
@@ -1975,6 +2075,75 @@ components:
           type: "string"
           minLength: 1
           maxLength: 64
+
+    PrecheckEducationRequest:
+      type: "object"
+      additionalProperties: false
+      required: ["campaignCode", "category", "nesaIndexNumber"]
+      properties:
+        campaignCode:
+          type: "string"
+          pattern: "^[A-Za-z0-9_-]{1,64}$"
+        category:
+          type: "string"
+          pattern: "^[A-Z][A-Z0-9_]{0,63}$"
+        nesaIndexNumber:
+          type: "string"
+          minLength: 1
+          maxLength: 64
+
+    PrecheckEducationOk:
+      type: "object"
+      additionalProperties: false
+      required: ["outcome"]
+      properties:
+        outcome:
+          type: "string"
+          enum: ["PASSED", "REVIEW_REQUIRED", "RESULTS_NOT_PUBLISHED", "NOT_MATCHED", "REQUIREMENT_NOT_MET"]
+
+    PrecheckClearanceRequest:
+      type: "object"
+      additionalProperties: false
+      required: ["campaignCode", "category"]
+      properties:
+        campaignCode:
+          type: "string"
+          pattern: "^[A-Za-z0-9_-]{1,64}$"
+        category:
+          type: "string"
+          pattern: "^[A-Z][A-Z0-9_]{0,63}$"
+        clearanceCertificateNumber:
+          description: "The Irembo certificate number. Omitted: is a certificate required at all? Never echoed."
+          type: "string"
+          minLength: 1
+          maxLength: 64
+
+    PrecheckClearanceOk:
+      type: "object"
+      additionalProperties: false
+      required: ["outcome"]
+      properties:
+        outcome:
+          type: "string"
+          enum: ["REQUIRED", "NOT_REQUIRED", "VERIFIED", "VERIFIED_CONTENT_REVIEW", "REVIEW_REQUIRED", "MALFORMED", "NOT_MATCHED", "NOT_VALID", "WRONG_TYPE", "EXPIRED"]
+
+    PrecheckRefused409:
+      type: "object"
+      additionalProperties: false
+      required: ["status"]
+      properties:
+        status:
+          type: "string"
+          enum: ["CAMPAIGN_NOT_OPEN", "NOT_APPLICABLE"]
+
+    PrecheckUnavailable503:
+      type: "object"
+      additionalProperties: false
+      required: ["status"]
+      properties:
+        status:
+          type: "string"
+          enum: ["REGISTRY_UNAVAILABLE", "PRECHECK_UNAVAILABLE"]
 
     AttachClearanceOk:
       type: "object"

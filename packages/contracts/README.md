@@ -8,7 +8,7 @@ per-agency divergence model no OpenAPI document can express, and a drift checker
 that fails the build when any of it stops matching the backend.
 
 Verified against backend SHA
-[`6584a1a`](https://github.com/Jackson-NSANZIMANA/e-recruitment/commit/6584a1a160e5008c26c0c744b0988b7eb7cd58c5)
+[`7b7e6ea`](https://github.com/Jackson-NSANZIMANA/e-recruitment/commit/7b7e6ea1cd00861956396e8a057645326da3df82)
 (`main`). Applicant submission and current edge reachability are included in this baseline.
 
 ```bash

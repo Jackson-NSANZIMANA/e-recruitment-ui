@@ -1,6 +1,7 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { expect, test, type Browser, type Page } from '@playwright/test';
+import { passLiveChecks } from './registry-checks';
 
 /**
  * LIVE REHEARSAL JOURNEY — no route mocks. Drives the real stack end to end,
@@ -64,7 +65,7 @@ async function signInCitizen(page: Page, persona: { nid: string; dob: string; ph
 }
 
 /** Apply to the RDF rehearsal campaign; tolerate a same-day re-run (ALREADY_APPLIED). */
-async function applyToRdfRehearsal(page: Page, nesa: string): Promise<void> {
+async function applyToRdfRehearsal(page: Page, nesa: string, certificate: string | null = null): Promise<void> {
   await page.goto('/apply');
   const card = page.locator('section, [role="region"], div').filter({ hasText: /\[REHEARSAL\] RDF/ }).filter({ has: page.getByRole('button', { name: /apply to this recruitment/i }) }).last();
   await expect(card.getByText(/rehearsal campaign: practice only/i)).toBeVisible({ timeout: 20_000 });
@@ -72,8 +73,8 @@ async function applyToRdfRehearsal(page: Page, nesa: string): Promise<void> {
   await page.getByLabel(/recruitment category/i).click();
   await page.getByText('RDF general enlistment', { exact: true }).click();
   await page.getByRole('button', { name: /^next$/i }).click();
-  await page.getByLabel(/nesa index number/i).fill(nesa);
-  await page.getByRole('button', { name: /^next$/i }).click();
+  // ADR-055: the real checks run before submission; a rehearsal campaign that asks a certificate needs one here.
+  await passLiveChecks(page, nesa, certificate);
   await page.getByRole('button', { name: /i agree/i }).click();
   await page.getByRole('button', { name: /submit application/i }).click();
   await expect(page.getByText(/application received|application already received|already_applied — application already exists/i)).toBeVisible({ timeout: 30_000 });

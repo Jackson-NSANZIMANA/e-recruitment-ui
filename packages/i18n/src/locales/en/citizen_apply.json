@@ -103,6 +103,56 @@
       "nothing_to_upload": "Nothing left to upload: every document this campaign asks for is received, verified, or checked through IremboGov.",
       "via_irembo": "Checked through IremboGov with your certificate's application number (below)",
       "missing_upload": "Not received yet: upload it below, or bring it to the venue."
-    }
+    },
+    "step_certificate": "Criminal record",
+    "precheck": {
+      "nesa_check": "Check my results",
+      "nesa_checking": "Checking your results with NESA",
+      "nesa_intro": "We check this number with NESA now, before you apply: the results must be yours and must meet what this campaign asks for.",
+      "nesa": {
+        "PASSED": "NESA confirms these are your results, and they meet what this campaign asks for.",
+        "REVIEW_REQUIRED": "NESA found your results, but an officer must look at them before they count. You can continue.",
+        "RESULTS_NOT_PUBLISHED": "NESA has not published these results yet. You can continue: we will check them again after you apply.",
+        "NOT_MATCHED": "We could not find results for this number in your name. Check that you typed your own examination index number.",
+        "REQUIREMENT_NOT_MET": "These are your results, but they do not meet what this campaign asks for in this category. You cannot apply in this category with them."
+      },
+      "cert_intro": "This campaign asks for a criminal-record certificate. Request it on IremboGov, then type its application number here. We check it with Irembo before you apply.",
+      "cert_check": "Verify with Irembo",
+      "cert_checking": "Checking your certificate with Irembo",
+      "cert_requirement_loading": "Checking whether this campaign asks for a criminal-record certificate",
+      "cert_not_required": "This category does not ask you for a criminal-record certificate: the agency checks its own records. You can continue.",
+      "cert_requirement_unknown": "We could not check whether this campaign asks for a criminal-record certificate. If you have one, verify it here. If not, you can continue and give it later on your documents page.",
+      "cert_continue_without": "Continue without it",
+      "cert": {
+        "VERIFIED": "Irembo confirms this certificate is yours and valid.",
+        "VERIFIED_CONTENT_REVIEW": "Irembo confirms this certificate is yours and valid. An officer will read what it says: after you apply, upload its PDF on your documents page.",
+        "REVIEW_REQUIRED": "Irembo found your certificate, but an officer must look at it before it counts. You can continue.",
+        "MALFORMED": "This number is not in the right shape: a letter, 12 digits, then 4 letters or digits.",
+        "NOT_MATCHED": "We could not find a certificate with this number in your name. Check that you typed the number of your own certificate.",
+        "NOT_VALID": "Irembo says this certificate is no longer valid. Request a new one on IremboGov.",
+        "WRONG_TYPE": "This is not a criminal-record certificate this campaign accepts. Request the right certificate on IremboGov and give its number.",
+        "EXPIRED": "This certificate is older than this campaign allows. Request a new one on IremboGov."
+      },
+      "unavailable_nesa": "We could not reach NESA right now. You can continue: your results will be checked after you apply.",
+      "unavailable_irembo": "We could not reach Irembo right now. You can continue: your certificate will be checked after you apply.",
+      "unavailable": "We could not run this check right now. You can continue: it will be done after you apply.",
+      "rate_limited": "Too many checks in a short time. Wait a minute, then try again.",
+      "campaign_closed": "This campaign is no longer open for this category. Go back and choose another.",
+      "staff_session": "This browser is signed in to a staff account (the officer console). Sign out of it, or use another browser or a private window, then sign in again as yourself."
+    },
+    "review_results": "NESA results",
+    "review_certificate": "Criminal-record certificate",
+    "review_status": {
+      "confirmed": "Confirmed",
+      "officer": "Confirmed; an officer will look at it",
+      "later": "Will be checked after you apply",
+      "not_required": "Not needed for this category"
+    },
+    "attach": {
+      "sending": "Sending your certificate number with your application",
+      "sent": "Your certificate number was sent with your application.",
+      "failed": "We could not send your certificate number with your application. Give it again on your documents page."
+    },
+    "staff_session_title": "You are signed in as staff in this browser"
   }
 }

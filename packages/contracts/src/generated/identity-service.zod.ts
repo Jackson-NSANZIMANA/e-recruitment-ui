@@ -3,7 +3,7 @@
 // ║                                                              ║
 // ║  Source:   openapi/identity-service.yaml                     ║
 // ║  Producer: pnpm --filter @usrp/contracts generate             ║
-// ║  Backend:  6584a1a160e5008c26c0c744b0988b7eb7cd58c5          ║
+// ║  Backend:  7b7e6ea1cd00861956396e8a057645326da3df82          ║
 // ║                                                              ║
 // ║  Edits here are erased on the next generate, and `verify`     ║
 // ║  fails on any diff between committed and regenerated output,  ║
@@ -26,6 +26,8 @@
 //   GET  /v1/applicants/me/applications/exam-invitation applicant-session  browser
 //   GET  /v1/applicants/me/identity                     applicant-session  browser
 //   POST /v1/applicants/me/applications/clearance-certificate applicant-session  browser
+//   POST /v1/applicants/me/precheck/education           applicant-session  browser
+//   POST /v1/applicants/me/precheck/clearance           applicant-session  browser
 //   GET  /v1/applicants/me/applications/document-checklist applicant-session  browser
 //   POST /v1/applicants/me/applications/documents       applicant-session  browser
 //   POST /v1/applicants/me/applications/withdraw        applicant-session  browser
@@ -548,6 +550,40 @@ export const OtpVerifyBodySchema = z
     "channel": ApplicationChannelSchema,
   });
 
+export const PrecheckClearanceOkSchema = z
+  .strictObject({
+    "outcome": z.enum(['REQUIRED', 'NOT_REQUIRED', 'VERIFIED', 'VERIFIED_CONTENT_REVIEW', 'REVIEW_REQUIRED', 'MALFORMED', 'NOT_MATCHED', 'NOT_VALID', 'WRONG_TYPE', 'EXPIRED']),
+  });
+
+export const PrecheckClearanceRequestSchema = z
+  .strictObject({
+    "campaignCode": z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),
+    "category": z.string().regex(/^[A-Z][A-Z0-9_]{0,63}$/),
+    "clearanceCertificateNumber": z.string().min(1).max(64).optional(),
+  });
+
+export const PrecheckEducationOkSchema = z
+  .strictObject({
+    "outcome": z.enum(['PASSED', 'REVIEW_REQUIRED', 'RESULTS_NOT_PUBLISHED', 'NOT_MATCHED', 'REQUIREMENT_NOT_MET']),
+  });
+
+export const PrecheckEducationRequestSchema = z
+  .strictObject({
+    "campaignCode": z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),
+    "category": z.string().regex(/^[A-Z][A-Z0-9_]{0,63}$/),
+    "nesaIndexNumber": z.string().min(1).max(64),
+  });
+
+export const PrecheckRefused409Schema = z
+  .strictObject({
+    "status": z.enum(['CAMPAIGN_NOT_OPEN', 'NOT_APPLICABLE']),
+  });
+
+export const PrecheckUnavailable503Schema = z
+  .strictObject({
+    "status": z.enum(['REGISTRY_UNAVAILABLE', 'PRECHECK_UNAVAILABLE']),
+  });
+
 /**
  * Relayed from document-forensics-service. Note what is NOT here: no
  * `currentStatus`. Identity's gateway relays the code and the status only,
@@ -858,6 +894,38 @@ export const identityServiceOperations = {
       "409": null,
       "422": null,
       "502": UpstreamUnavailable502Schema,
+    },
+  },
+  "precheckMyEducation": {
+    method: "POST",
+    path: "/v1/applicants/me/precheck/education",
+    auth: ["applicant-session"],
+    reach: "browser",
+    request: PrecheckEducationRequestSchema,
+    requestMediaType: "application/json",
+    query: [],
+    responses: {
+      "200": PrecheckEducationOkSchema,
+      "400": null,
+      "401": InvalidSession401Schema,
+      "409": PrecheckRefused409Schema,
+      "503": PrecheckUnavailable503Schema,
+    },
+  },
+  "precheckMyClearance": {
+    method: "POST",
+    path: "/v1/applicants/me/precheck/clearance",
+    auth: ["applicant-session"],
+    reach: "browser",
+    request: PrecheckClearanceRequestSchema,
+    requestMediaType: "application/json",
+    query: [],
+    responses: {
+      "200": PrecheckClearanceOkSchema,
+      "400": null,
+      "401": InvalidSession401Schema,
+      "409": PrecheckRefused409Schema,
+      "503": PrecheckUnavailable503Schema,
     },
   },
   "getMyDocumentChecklist": {

@@ -12,12 +12,12 @@
 /**
  * The backend main commit every value in this file was verified against.
  *
- * Re-verified at 6584a1a: b004fca..6584a1a only adds to `shared-types` (new
- * document-door, field and vetting types; no line removed) and rls/0043-0047 add
- * no enum value, so no status, category, document type, gender, channel, lane,
+ * Re-verified at 7b7e6ea: 6584a1a..7b7e6ea (backend #77, the registry checks
+ * before submission, ADR-055) touches neither `shared-types` nor any RLS
+ * migration, so no status, category, document type, gender, channel, lane,
  * reach, auth kind or terminal set in this file changes.
  */
-export const VERIFIED_BACKEND_SHA = '6584a1a160e5008c26c0c744b0988b7eb7cd58c5';
+export const VERIFIED_BACKEND_SHA = '7b7e6ea1cd00861956396e8a057645326da3df82';
 
 export const AGENCIES = ['RDF', 'RNP', 'RCS'] as const;
 export type Agency = (typeof AGENCIES)[number];

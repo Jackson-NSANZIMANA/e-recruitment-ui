@@ -3,7 +3,7 @@
 // ║                                                              ║
 // ║  Source:   openapi/eligibility-service.yaml                  ║
 // ║  Producer: pnpm --filter @usrp/contracts generate             ║
-// ║  Backend:  6584a1a160e5008c26c0c744b0988b7eb7cd58c5          ║
+// ║  Backend:  7b7e6ea1cd00861956396e8a057645326da3df82          ║
 // ║                                                              ║
 // ║  Edits here are erased on the next generate, and `verify`     ║
 // ║  fails on any diff between committed and regenerated output,  ║
@@ -41,6 +41,8 @@ import type {
   NesaNotApplicable409Schema,
   EducationConflict409Schema,
   EducationEvaluatedSchema,
+  EducationPrecheckOkSchema,
+  EducationPrecheckRequestSchema,
   NesaUnavailable503Schema,
   EducationUnavailable503Schema,
   EligibilityRequest400Schema,
@@ -73,6 +75,8 @@ export type EducationCheckRequest = z.infer<typeof EducationCheckRequestSchema>;
 export type NesaNotApplicable409 = z.infer<typeof NesaNotApplicable409Schema>;
 export type EducationConflict409 = z.infer<typeof EducationConflict409Schema>;
 export type EducationEvaluated = z.infer<typeof EducationEvaluatedSchema>;
+export type EducationPrecheckOk = z.infer<typeof EducationPrecheckOkSchema>;
+export type EducationPrecheckRequest = z.infer<typeof EducationPrecheckRequestSchema>;
 export type NesaUnavailable503 = z.infer<typeof NesaUnavailable503Schema>;
 export type EducationUnavailable503 = z.infer<typeof EducationUnavailable503Schema>;
 export type EligibilityRequest400 = z.infer<typeof EligibilityRequest400Schema>;

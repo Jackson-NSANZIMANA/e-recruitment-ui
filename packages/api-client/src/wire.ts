@@ -373,6 +373,33 @@ export interface ClearanceItem {
  * answered yet (the checklist will show VERIFYING), ALREADY_VERIFIED means the
  * result already stands. Neither carries the number back.
  */
+/**
+ * ADR-055: what the NESA check before submission can answer. A closed code and nothing else:
+ * no school, mark or index ever comes back.
+ */
+export type EducationPrecheckOutcome = 'PASSED' | 'REVIEW_REQUIRED' | 'RESULTS_NOT_PUBLISHED' | 'NOT_MATCHED' | 'REQUIREMENT_NOT_MET';
+
+/**
+ * ADR-055: what the Irembo certificate check before submission can answer. REQUIRED and
+ * NOT_REQUIRED answer a call made without a number (does this campaign ask for a certificate?).
+ * The number is never echoed.
+ */
+export type ClearancePrecheckOutcome =
+  | 'REQUIRED'
+  | 'NOT_REQUIRED'
+  | 'VERIFIED'
+  | 'VERIFIED_CONTENT_REVIEW'
+  | 'REVIEW_REQUIRED'
+  | 'MALFORMED'
+  | 'NOT_MATCHED'
+  | 'NOT_VALID'
+  | 'WRONG_TYPE'
+  | 'EXPIRED';
+
+export interface PrecheckResponse<O extends string> {
+  readonly outcome: O;
+}
+
 export interface AttachClearanceResponse {
   readonly status: 'ACCEPTED' | 'ALREADY_VERIFIED';
   readonly agency: Agency;

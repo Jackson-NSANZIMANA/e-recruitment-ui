@@ -27,7 +27,7 @@ info:
     LIKEWISE the school, the raw NESA index and the G2G subject hash are
     request-only. Responses carry the verdict and the levels, never the source
     record.
-  x-usrp-backend-sha: "6584a1a160e5008c26c0c744b0988b7eb7cd58c5"
+  x-usrp-backend-sha: "7b7e6ea1cd00861956396e8a057645326da3df82"
   x-usrp-service-port-var: "PORT_ELIGIBILITY_SERVICE"
   x-usrp-transport-faults:
     - status: 405
@@ -196,6 +196,55 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/InternalError500"
+
+  /v1/eligibility/education-precheck:
+    post:
+      operationId: "precheckEducationEligibility"
+      summary: "The NESA check the apply wizard runs BEFORE submission (ADR-055)"
+      description: >-
+        SERVICE-INTERNAL; identity-service asks on the citizen's behalf. The
+        same rules as education-check (bind to the NIDA identity first), with
+        the policy the chosen campaign would pin now, and NOTHING recorded: no
+        event, no audit entry, no row. Every answer the citizen can act on is a
+        200 with one closed outcome; NOT_MATCHED covers an unknown index and
+        someone else's.
+      x-usrp-auth: ["system"]
+      x-usrp-reach: "service-internal"
+      x-usrp-source: "src/adapters/http/education-precheck.controller.ts (EDUCATION_PRECHECK_PATH)"
+      x-usrp-verified: "controller-verbatim"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EducationPrecheckRequest"
+      responses:
+        "200":
+          description: "An answer the citizen can act on."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EducationPrecheckOk"
+        "400":
+          description: "Shape error on applicantId, campaignCode or category."
+        "401":
+          description: "No or invalid bearer token."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Unauthenticated401"
+        "403":
+          description: "Not a system principal."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Forbidden403"
+        "404":
+          description: "No such applicant."
+        "409":
+          description: "CAMPAIGN_NOT_OPEN, NESA_NOT_APPLICABLE or IDENTITY_NOT_VERIFIED."
+        "503":
+          description: "NESA_UNAVAILABLE or ELIGIBILITY_STORE_UNAVAILABLE: never an answer about the candidate."
 
   /v1/eligibility/degree-check:
     post:
@@ -592,6 +641,32 @@ components:
         - $ref: "#/components/schemas/DegreeHolderMismatch422"
       discriminator:
         propertyName: "status"
+
+    EducationPrecheckRequest:
+      type: "object"
+      additionalProperties: false
+      required: ["applicantId", "campaignCode", "category", "nesaIndexNumber"]
+      properties:
+        applicantId:
+          type: "string"
+          format: "uuid"
+        campaignCode:
+          type: "string"
+          pattern: "^[A-Za-z0-9_-]{1,64}$"
+        category:
+          type: "string"
+        nesaIndexNumber:
+          type: "string"
+          maxLength: 64
+
+    EducationPrecheckOk:
+      type: "object"
+      additionalProperties: false
+      required: ["outcome"]
+      properties:
+        outcome:
+          type: "string"
+          enum: ["PASSED", "REVIEW_REQUIRED", "RESULTS_NOT_PUBLISHED", "NOT_MATCHED", "REQUIREMENT_NOT_MET"]
 
     EligibilityRequest400:
       description: >-

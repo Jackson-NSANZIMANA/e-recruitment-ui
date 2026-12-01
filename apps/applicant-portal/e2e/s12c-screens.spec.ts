@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect as baseExpect, test, type Page } from '@playwright/test';
-import { fillAndHold } from './wizard-input';
+import { checkNesaIndex, mockRegistryChecks, next, passNoCertificate } from './registry-checks';
 
 // The first visit to a lazily compiled route in a dev server is slow; assertions wait for it.
 const expect = baseExpect.configure({ timeout: 20_000 });
@@ -73,13 +73,15 @@ test('wizard: the declaration step shows identity as recorded by NIDA, read-only
   await page.route('**/edge/v1/campaigns', (r) => r.fulfill(json({ campaigns: [CAMPAIGN] })));
   await page.route('**/edge/v1/campaigns/detail*', (r) => r.fulfill(json({ campaign: { ...CAMPAIGN, eligibility: ELIGIBILITY } })));
   await page.route('**/edge/v1/me/identity', (r) => r.fulfill(json(IDENTITY)));
+  await mockRegistryChecks(page);
   await page.goto('/apply');
   await page.getByRole('button', { name: /apply to this recruitment/i }).click({ timeout: 15_000 });
   await page.getByLabel(/recruitment category/i).click();
   await page.getByRole('option', { name: 'RDF reserve force — A-Level' }).click();
   await page.getByRole('button', { name: /^next$/i }).click();
-  await fillAndHold(page.getByLabel(/nesa index number/i), 'RW2026/1001');
-  await page.getByRole('button', { name: /^next$/i }).click();
+  await checkNesaIndex(page, 'RW2026/1001');
+  await next(page);
+  await passNoCertificate(page);
   const block = page.getByTestId('nida-identity');
   await expect(block).toContainText('TEST Person');
   await expect(block).toContainText(/Place of birth.*NIDA does not give us this/);
@@ -93,13 +95,15 @@ test('wizard: a failed identity read never blocks the application', async ({ pag
   await page.route('**/edge/v1/campaigns', (r) => r.fulfill(json({ campaigns: [CAMPAIGN] })));
   await page.route('**/edge/v1/campaigns/detail*', (r) => r.fulfill(json({ campaign: CAMPAIGN })));
   await page.route('**/edge/v1/me/identity', (r) => r.fulfill(json({ error: 'UPSTREAM_CONTRACT_MISMATCH' }, 502)));
+  await mockRegistryChecks(page);
   await page.goto('/apply');
   await page.getByRole('button', { name: /apply to this recruitment/i }).click({ timeout: 15_000 });
   await page.getByLabel(/recruitment category/i).click();
   await page.getByRole('option', { name: 'RDF reserve force — A-Level' }).click();
   await page.getByRole('button', { name: /^next$/i }).click();
-  await fillAndHold(page.getByLabel(/nesa index number/i), 'RW2026/1001');
-  await page.getByRole('button', { name: /^next$/i }).click();
+  await checkNesaIndex(page, 'RW2026/1001');
+  await next(page);
+  await passNoCertificate(page);
   await expect(page.getByText(/could not show your NIDA details/i)).toBeVisible();
   await expect(page.getByRole('button', { name: /i agree/i })).toBeVisible();
 });

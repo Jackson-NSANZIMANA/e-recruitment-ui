@@ -76,6 +76,9 @@ export type {
   ClearanceState,
   ClearanceItem,
   AttachClearanceResponse,
+  ClearancePrecheckOutcome,
+  EducationPrecheckOutcome,
+  PrecheckResponse,
   DocumentSatisfaction,
   VerifyAtVenueResponse,
   ExamInvitationState,
@@ -94,7 +97,7 @@ export {
 } from './decode.js';
 
 // ── Query keys and the invalidation map ──
-export { staffKeys, searchKeys, evidenceKeys, erasureKeys, applicationKeys, applicantKeys, campaignKeys, documentKeys, examInvitationKeys, sessionKeys, INVALIDATION_MAP, resolveInvalidation } from './keys.js';
+export { staffKeys, searchKeys, evidenceKeys, erasureKeys, applicationKeys, applicantKeys, campaignKeys, documentKeys, examInvitationKeys, precheckKeys, sessionKeys, INVALIDATION_MAP, resolveInvalidation } from './keys.js';
 export type { InvalidationTarget } from './keys.js';
 
 // ── Operations (framework-free; usable outside React) ──
@@ -149,6 +152,7 @@ export { listPublicCampaigns, getPublicCampaign } from './operations/campaigns.j
 export { getMyIdentity } from './operations/identity.js';
 export { useMyIdentity } from './queries/identity.js';
 export { getMyDocumentChecklist, getDocumentChecklist, verifyDocumentAtVenue, attachMyClearanceCertificate } from './operations/documents.js';
+export { precheckMyEducation, precheckMyClearance, type PrecheckBase } from './operations/precheck.js';
 export { getMyExamInvitation } from './operations/exam-invitation.js';
 export { admitAtGate, gateResultFromRefusal } from './operations/gate.js';
 
@@ -177,6 +181,7 @@ export {
 } from './queries/applicant.js';
 export { usePublicCampaigns, usePublicCampaign } from './queries/campaigns.js';
 export { useMyDocumentChecklist, useDocumentChecklist, useVerifyDocumentAtVenue, useAttachMyClearanceCertificate } from './queries/documents.js';
+export { usePrecheckMyEducation, usePrecheckMyClearance, useClearanceRequirement } from './queries/precheck.js';
 export { useMyExamInvitation, EXAM_INVITATION_POLL_MS, EXAM_INVITATION_READY_POLL_MS } from './queries/exam-invitation.js';
 export { useAdmitAtGate } from './queries/gate.js';
 

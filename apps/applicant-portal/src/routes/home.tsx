@@ -35,6 +35,9 @@ export default function HomePage(): React.ReactElement {
   const { t } = useTranslation();
   const { state } = useAuth();
   const isApplicant = state.status === "authenticated" && state.session.kind === "applicant";
+  // A staff session in this browser (the officer console on the same host, or a shared machine): say so,
+  // rather than a generic error. The citizen screens refuse it either way (ApplicantGuard).
+  const isStaff = state.status === "authenticated" && state.session.kind !== "applicant";
 
   return (
     <Box xcss={pageStyles.base}>
@@ -53,8 +56,8 @@ export default function HomePage(): React.ReactElement {
         </Inline>
 
         {!isApplicant && (
-          <SectionMessage appearance="warning">
-            <Text size="large">{t("errors.generic")}</Text>
+          <SectionMessage appearance="warning" testId={isStaff ? "staff-session" : "home-warning"}>
+            <Text size="large">{isStaff ? t("errors.staff_session") : t("errors.generic")}</Text>
           </SectionMessage>
         )}
 

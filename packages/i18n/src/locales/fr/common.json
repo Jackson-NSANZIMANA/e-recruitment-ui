@@ -286,7 +286,8 @@
     "network": "Impossible de se connecter. Vérifiez votre connexion.",
     "not_found": "Cet enregistrement est introuvable.",
     "forbidden": "Vous n'avez pas la permission d'effectuer cette action.",
-    "validation": "Veuillez corriger les erreurs ci-dessous avant de continuer."
+    "validation": "Veuillez corriger les erreurs ci-dessous avant de continuer.",
+    "staff_session": "Ce navigateur est connecté à un compte du personnel (la console des agents). Déconnectez-vous de ce compte, ou utilisez un autre navigateur ou une fenêtre privée, puis reconnectez-vous avec votre propre compte."
   },
   "offline": {
     "banner": "Vous êtes hors ligne. Les modifications seront synchronisées à la reconnexion.",

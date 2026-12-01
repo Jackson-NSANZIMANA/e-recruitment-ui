@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { expect as baseExpect, test, type Browser, type Page } from '@playwright/test';
+import { passLiveChecks } from './registry-checks';
 
 /**
  * LIVE SANDBOX JOURNEYS (S12c) - no route mocks. Needs `pnpm sandbox:up` in the backend, its synthetic
@@ -79,8 +80,8 @@ async function apply(page: Page, p: Persona, campaignLabelPart: RegExp, category
   await page.getByLabel(/recruitment category/i).click();
   await page.getByRole('option', { name: categoryLabel }).click();
   await page.getByRole('button', { name: /^next$/i }).click();
-  if (p.nesaIndexNumber !== null) await page.getByLabel(/nesa index number/i).fill(p.nesaIndexNumber);
-  await page.getByRole('button', { name: /^next$/i }).click();
+  // ADR-055: the real NESA and Irembo checks run before submission.
+  await passLiveChecks(page, p.nesaIndexNumber, p.clearanceNumber ?? null);
   await page.getByRole('button', { name: /i agree/i }).click();
   await page.getByRole('button', { name: /submit application/i }).click();
   await expect(page.getByText(/application received|application already received|already_applied — application already exists/i)).toBeVisible();
@@ -120,8 +121,7 @@ test('A: RDF regular - banner, picker, NIDA pre-fill, apply, clearance number, p
   await page.getByLabel(/recruitment category/i).click();
   await page.getByRole('option', { name: 'RDF general enlistment' }).click();
   await page.getByRole('button', { name: /^next$/i }).click();
-  await page.getByLabel(/nesa index number/i).fill(p.nesaIndexNumber ?? '');
-  await page.getByRole('button', { name: /^next$/i }).click();
+  await passLiveChecks(page, p.nesaIndexNumber ?? '', p.clearanceNumber ?? null);
   // The pre-fill: identity as NIDA recorded it, read-only, never the National ID.
   const block = page.getByTestId('nida-identity');
   await expect(block).toBeVisible();

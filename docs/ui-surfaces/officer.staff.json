@@ -125,7 +125,7 @@
       "e2e": [
         "apps/officer-console/e2e/staff-admin.spec.ts"
       ],
-      "contract": "6584a1a160e5008c26c0c744b0988b7eb7cd58c5"
+      "contract": "7b7e6ea1cd00861956396e8a057645326da3df82"
     }
   }
 }

@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page, type Route } from '@playwright/test';
 import { fillAndHold } from './wizard-input';
+import { mockRegistryChecks, passNoCertificate } from './registry-checks';
 
 /**
  * D8 — the citizen's upload journey, in a real browser over the real bundle,
@@ -155,6 +156,8 @@ async function mockEdge(page: Page): Promise<void> {
       ? route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(FILED) })
       : route.fallback(),
   );
+  // ADR-055: the index is checked before submission; this campaign asks no certificate.
+  await mockRegistryChecks(page);
   // Every other spec in this app leaves the NIDA read unmocked, so it goes to the
   // dev server's /edge proxy and resolves whenever that fails. Mocking it removes
   // a per-test network race from the wizard walk.
@@ -320,17 +323,24 @@ async function fileApplication(page: Page): Promise<void> {
     field: category,
   });
 
-  // Education → declaration. The value is asserted to have landed before the
-  // step is submitted; the readiness gate then blurs and checks validity.
+  // Education → certificate. The value is asserted to have landed, checked with
+  // NESA once (ADR-055), then the step is submitted behind the readiness gate.
   const nesa = page.getByLabel(/nesa index number/i);
   await fillAndHold(nesa, 'RW2026/1001');
+  await nesa.blur();
+  await page.getByRole('button', { name: /check my results/i }).click();
+  await expect(page.getByTestId('nesa-precheck-result')).toBeVisible({ timeout: 15_000 });
   await submitFormStep(page, {
     step: 'education',
     source: nesa,
-    landing: page.getByRole('button', { name: /i agree/i }),
-    landingName: 'the declaration step\'s "I agree" button',
+    landing: page.getByTestId('certificate-not-required'),
+    landingName: 'the certificate step (no certificate asked)',
     field: nesa,
   });
+
+  // Certificate → declaration: this campaign asks no certificate.
+  await passNoCertificate(page);
+  await expect(page.getByRole('button', { name: /i agree/i })).toBeVisible({ timeout: 15_000 });
 
   // Declaration → review. A direct onClick, pressed once.
   await pressOnce(

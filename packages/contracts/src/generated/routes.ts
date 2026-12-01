@@ -3,7 +3,7 @@
 // ║                                                              ║
 // ║  Source:   openapi/*.yaml                                    ║
 // ║  Producer: pnpm --filter @usrp/contracts generate             ║
-// ║  Backend:  6584a1a160e5008c26c0c744b0988b7eb7cd58c5          ║
+// ║  Backend:  7b7e6ea1cd00861956396e8a057645326da3df82          ║
 // ║                                                              ║
 // ║  Edits here are erased on the next generate, and `verify`     ║
 // ║  fails on any diff between committed and regenerated output,  ║
@@ -17,7 +17,7 @@
 // machine-readable half of "the frontend and the backend agree about what
 // exists".
 //
-// 80 business operations + 22 probes = 102 total.
+// 84 business operations + 22 probes = 106 total.
 
 export interface RouteFact {
   readonly service: string;
@@ -811,6 +811,27 @@ export const ROUTE_TABLE: readonly RouteFact[] = [
     ]
   },
   {
+    "service": "background-vetting-service",
+    "operationId": "precheckClearanceCertificate",
+    "method": "POST",
+    "path": "/v1/clearance/precheck",
+    "auth": [
+      "system"
+    ],
+    "reach": "service-internal",
+    "verified": "controller-verbatim",
+    "source": "src/adapters/http/clearance-precheck.controller.ts (CLEARANCE_PRECHECK_PATH)",
+    "statuses": [
+      "200",
+      "400",
+      "401",
+      "403",
+      "404",
+      "409",
+      "503"
+    ]
+  },
+  {
     "service": "biometric-service",
     "operationId": "biometricHealth",
     "method": "GET",
@@ -1070,6 +1091,27 @@ export const ROUTE_TABLE: readonly RouteFact[] = [
       "409",
       "422",
       "500",
+      "503"
+    ]
+  },
+  {
+    "service": "eligibility-service",
+    "operationId": "precheckEducationEligibility",
+    "method": "POST",
+    "path": "/v1/eligibility/education-precheck",
+    "auth": [
+      "system"
+    ],
+    "reach": "service-internal",
+    "verified": "controller-verbatim",
+    "source": "src/adapters/http/education-precheck.controller.ts (EDUCATION_PRECHECK_PATH)",
+    "statuses": [
+      "200",
+      "400",
+      "401",
+      "403",
+      "404",
+      "409",
       "503"
     ]
   },
@@ -1772,6 +1814,44 @@ export const ROUTE_TABLE: readonly RouteFact[] = [
       "200",
       "401",
       "404",
+      "503"
+    ]
+  },
+  {
+    "service": "identity-service",
+    "operationId": "precheckMyClearance",
+    "method": "POST",
+    "path": "/v1/applicants/me/precheck/clearance",
+    "auth": [
+      "applicant-session"
+    ],
+    "reach": "browser",
+    "verified": "controller-verbatim",
+    "source": "src/adapters/http/applicant-precheck.controller.ts (ME_PRECHECK_CLEARANCE_PATH)",
+    "statuses": [
+      "200",
+      "400",
+      "401",
+      "409",
+      "503"
+    ]
+  },
+  {
+    "service": "identity-service",
+    "operationId": "precheckMyEducation",
+    "method": "POST",
+    "path": "/v1/applicants/me/precheck/education",
+    "auth": [
+      "applicant-session"
+    ],
+    "reach": "browser",
+    "verified": "controller-verbatim",
+    "source": "src/adapters/http/applicant-precheck.controller.ts (ME_PRECHECK_EDUCATION_PATH)",
+    "statuses": [
+      "200",
+      "400",
+      "401",
+      "409",
       "503"
     ]
   },

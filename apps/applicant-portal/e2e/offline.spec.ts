@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { mockRegistryChecks } from './registry-checks';
 
 /**
  * The apply draft survives going offline and holds business choices only:
@@ -23,6 +24,7 @@ const CAMPAIGN = {
 };
 
 const NEXT = /^(next|komeza|suivant)$/i;
+const CHECK = /^(check my results|genzura amanota yanjye|vérifier mes résultats)$/i;
 
 test('draft persists offline without credentials', async ({ page, context }) => {
   await page.route('**/edge/v1/session', (route) =>
@@ -39,6 +41,8 @@ test('draft persists offline without credentials', async ({ page, context }) => 
   await page.route('**/edge/v1/campaigns', (route) =>
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ campaigns: [CAMPAIGN] }) }),
   );
+  // ADR-055: the index is checked with NESA before the citizen can go on.
+  await mockRegistryChecks(page);
 
   await page.goto('/apply');
 
@@ -58,7 +62,10 @@ test('draft persists offline without credentials', async ({ page, context }) => 
   const nesa = page.locator('input[name="nesaIndexNumber"]');
   await expect(nesa).toBeVisible({ timeout: 10_000 });
   await nesa.fill('0123456789AB');
+  await page.getByRole('button', { name: CHECK }).click();
+  await expect(page.getByTestId('nesa-precheck-result')).toBeVisible({ timeout: 10_000 });
   await page.getByRole('button', { name: NEXT }).click();
+  await expect(page.getByTestId('certificate-not-required')).toBeVisible({ timeout: 10_000 });
 
   await context.setOffline(true);
   const stored = await page.evaluate(() => sessionStorage.getItem('usrp_apply_draft'));
@@ -68,7 +75,9 @@ test('draft persists offline without credentials', async ({ page, context }) => 
   expect(draft['campaignCode']).toBe('RDF-2026-INTAKE');
   expect(draft['category']).toBe('GENERAL_ENLISTMENT');
   expect(draft['nesaIndexNumber']).toBe('0123456789AB');
-  for (const forbidden of ['nationalId', 'dateOfBirth', 'phone', 'sessionToken', 'otp']) {
+  // The NESA check's closed answer may be kept; a mark, a school or a certificate number never is.
+  expect(draft['educationCheck']).toBe('PASSED');
+  for (const forbidden of ['nationalId', 'dateOfBirth', 'phone', 'sessionToken', 'otp', 'clearanceCertificateNumber', 'school', 'percent']) {
     expect(stored).not.toContain(forbidden);
   }
 });
